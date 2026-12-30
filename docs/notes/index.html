@@ -152,7 +152,7 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
 @media (max-width:620px) {
   main {padding:18px 12px}
   #cards {grid-template-columns:1fr;gap:11px}
-  .tools {width:100%;gap:7px}
+  .tools {width:100%;gap:7px;flex-wrap:wrap}
   #sections button {padding:6px 9px;font-size:13px}
   .search {padding:0 9px}
   .control {width:37px}
@@ -183,7 +183,7 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
   <main class="paperList">
     <header>
       <h1>논문 <mark>노트</mark></h1>
-      <a href="../">← 개념 목록</a>
+      <nav><a href="../index.html">개념 목록</a><a href="../lab/index.html">실습</a></nav>
     </header>
     <article><h2><a href="diffusion-policy.html">Diffusion Policy</a></h2><p>로봇이 16단계를 예측하고 8단계만 실행하는 이유</p></article>
   </main>

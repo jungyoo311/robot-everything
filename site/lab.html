@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML 실습 · Robot Everything</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <main class="lab">
+    <header>
+      <h1>ML <mark>Lab</mark></h1>
+      <nav aria-label="사이트 메뉴"><a href="../index.html">개념 노트</a><a href="../notes/index.html">논문</a></nav>
+    </header>
+    <nav id="modules" aria-label="학습 모듈"><!-- modules --></nav>
+    <section id="experiment">
+      <div class="intro">
+        <div><h2 id="moduleTitle">Model Evaluation</h2><p id="desc">오차와 분류 임계값을 바꿔 지표가 어떻게 달라지는지 확인합니다.</p></div>
+        <button id="reset" hidden>초기화</button>
+      </div>
+      <noscript>실습에는 JavaScript가 필요합니다. <a href="../index.html">개념 노트에서 수식과 계산 예시를 읽을 수 있습니다.</a></noscript>
+      <div class="workspace">
+        <aside id="controls" aria-label="실습 조건" hidden></aside>
+        <div id="results">
+          <div id="metrics"></div>
+          <div id="charts"></div>
+          <div class="explain">
+            <div class="formula" id="equation"></div>
+            <p id="insight"></p>
+            <div class="links">
+              <a id="reference" target="_blank" rel="noopener">참고 자료 ↗</a>
+              <a id="practice" href="#interview">이 주제 면접 연습 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="interview" hidden>
+      <div class="intro">
+        <div><h2>Mock Interview</h2><p>답변을 적고 해설과 비교해 보세요. 작성한 답은 이 브라우저에 저장됩니다.</p></div>
+        <select id="topic" aria-label="면접 주제"></select>
+      </div>
+      <div id="questions"></div>
+      <div class="links"><a id="back" href="#evaluation">실습으로 돌아가기</a><button id="next">다음 주제 →</button></div>
+    </section>
+  </main>
+  <script>/* scripts */</script>
+</body>
+</html>

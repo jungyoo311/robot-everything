@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML 실습 · Robot Everything</title>
+  <style>@font-face {
+  font-family: Geist;
+  src: url('../Robot_Learning_Paper_Notebooks/assets/fonts/geist-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url('../Robot_Learning_Paper_Notebooks/assets/fonts/geist-mono-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #17191e;
+  --paper: #f6f5ef;
+  --line: #34363a;
+  font: 15px/1.5 Geist, "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {box-sizing:border-box}
+body, h1, h2, p {margin:0}
+body {word-break:keep-all}
+main {max-width:1260px;margin:auto;padding:30px clamp(14px,2.8vw,32px)}
+button, input, select, textarea {font:inherit;color:inherit}
+button, select {cursor:pointer}
+button {border:0;background:none;padding:0;font-weight:700}
+button, a, select, input {touch-action:manipulation}
+:focus-visible {outline:3px solid #2668e5;outline-offset:3px}
+[hidden] {display:none!important}
+header,.tools, nav, .search, .controls, .readerHead, .related, footer {
+  display:flex;align-items:center;gap:10px;
+}
+header {justify-content:space-between;gap:18px;flex-wrap:wrap}
+h1 {font-size:clamp(33px,4.3vw,55px);font-weight:900;letter-spacing:-.058em;line-height:1.2}
+mark {color:inherit;background:#fbdac8;padding:0 .12em .02em;border-radius:7px}
+.tools {gap:12px}
+.papers {color:var(--ink);text-decoration:none;font-size:14px;font-weight:750;padding:7px 3px;white-space:nowrap}
+.papers:hover {text-decoration:underline}
+.paperList {max-width:820px}
+.paperList header {margin-bottom:24px}
+.paperList article {padding:18px 20px;background:white;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.paperList h2 a {color:var(--ink)}
+.paperList article p {margin-top:8px}
+#sections {gap:2px;border:1px solid #bcbdb8;border-radius:9px;padding:3px;background:#fff}
+#sections button {border-radius:6px;font-size:14px;padding:6px 13px}
+#sections button[aria-pressed=true], #save[aria-pressed=true] {background:var(--ink);color:white}
+.search,.control {height:41px;border:1px solid #bcbdb8;background:white;border-radius:9px}
+.search {padding:0 13px;gap:10px;width:190px}
+.search:focus-within {border-color:var(--ink)}
+.search input {min-width:0;width:100%;outline:0;border:0;background:transparent;font-size:14px}
+.magnify {position:relative;flex:none;width:13px;height:13px;border:2px solid;border-radius:50%;margin:0 2px 2px 0}
+.magnify::after {content:"";position:absolute;top:10px;left:9px;width:6px;height:2px;background:currentColor;transform:rotate(45deg)}
+.control {width:41px;display:grid;place-items:center}
+.pause {display:block;width:12px;height:15px;border-inline:4px solid var(--ink)}
+.resume {width:0;height:0;border-block:8px solid transparent;border-left:13px solid;margin-left:3px}
+#filters {margin:15px 0 14px;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
+#filters button, #filters a {font-size:14px;display:flex;align-items:center;gap:7px;color:#484b51;min-height:31px;border-bottom:2px solid transparent;font-weight:700;text-decoration:none}
+#filters button[aria-pressed=true] {border-color:var(--ink);color:var(--ink)}
+.swatch {display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--accent)}
+#cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card {
+  background:white;border:1.4px solid var(--line);border-radius:11px;overflow:hidden;
+  text-align:left;min-width:0;transition:box-shadow .15s;
+}
+.card summary {
+  display:grid;grid-template-rows:auto 1fr auto;
+  height:100%;cursor:pointer;list-style:none;
+}
+.card summary::-webkit-details-marker {display:none}
+.card summary:focus-visible {outline-offset:-4px}
+.card[open] summary {height:auto}
+.card .reading {padding:16px;border-top:1px solid #ddd;font-size:14px}
+.card .reading a {display:inline-block;margin-top:14px}
+.reading {font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.reading p {margin-top:7px}
+.reading h3 {font-size:16px;letter-spacing:-.02em;margin:20px 0 6px;line-height:1.4}
+.reading h3::before {content:"";display:inline-block;width:4px;height:15px;margin-right:8px;background:var(--accent);vertical-align:-1px;border-radius:2px}
+.formula {background:var(--tint);font:550 17px/1.8 "Cambria Math","STIX Two Math","DejaVu Serif","Noto Sans CJK KR",serif;overflow-wrap:anywhere;white-space:pre-line;padding:10px 14px;margin:9px 0 10px;border-radius:7px}
+.formula sub,.formula sup {font-size:.74em;line-height:0}
+.card .formula {font-size:15px}
+.card:hover {box-shadow:0 3px 0 #22232a25;border-color:#111}
+.cardHead {
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  padding:7px 11px;background:var(--tint);border-bottom:1.2px solid var(--line);
+}
+.cardTitle {font-size:clamp(16px,1.5vw,19.5px);font-weight:830;line-height:1.16;letter-spacing:-.035em}
+.badge {
+  background:var(--accent);color:white;border-radius:5px;white-space:nowrap;
+  font-size:11px;font-weight:800;padding:3px 7px;line-height:1.4;
+}
+.picture {display:block;position:relative;align-self:center}
+.picture img {display:block;width:100%;height:auto}
+.card canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.card canvas.painted {opacity:1}
+.caption {
+  font-size:clamp(13px,1.1vw,14px);line-height:1.5;letter-spacing:-.018em;
+  text-align:center;font-weight:650;padding:8px 13px 10px;
+  border-top:1px dashed #c6c6c3;min-height:calc(3em + 19px);
+}
+footer,.related {flex-wrap:wrap;gap:10px 20px}
+footer {margin:26px 0 6px;font-size:13px}
+a {color:#464a52;text-underline-offset:4px}
+a:hover {color:var(--ink)}
+#empty {padding:70px 0;text-align:center;color:#50545a}
+dialog {
+  border:1.5px solid var(--ink);padding:0;border-radius:16px;
+  width:min(680px,calc(100% - 28px));max-height:90dvh;background:white;color:var(--ink);
+  overscroll-behavior:contain;
+}
+dialog::backdrop {background:#1718207a}
+body:has(dialog[open]) {overflow:hidden}
+.readerHead {position:sticky;top:0;background:var(--tint);padding:11px 18px;border-bottom:1px solid var(--ink);z-index:1}
+h2 {margin-right:auto;font-size:clamp(19px,3vw,25px);line-height:1.2;letter-spacing:-.04em;font-weight:830}
+#close {font-size:29px;font-weight:400;line-height:1;padding:2px 7px}
+.content {padding:12px 24px 24px}
+#scene {display:block;width:100%;aspect-ratio:2.5}
+.controls {flex-wrap:wrap;gap:7px;padding:10px 0 15px;border-bottom:1px dashed #c1c4c6}
+.controls button,select,#save {font-size:13px;padding:6px 10px;border:1px solid #c7cad0;background:white;border-radius:7px;font-weight:680;white-space:nowrap}
+#gif {margin-left:auto;background:#22242a;color:white;border-color:#22242a}
+button:disabled {cursor:progress;opacity:.6}
+#summary {font-weight:730;font-size:17px;line-height:1.55;margin-top:16px}
+.related {margin:16px 0 20px;font-size:13px}
+#extra iframe {display:block;width:min(100%,420px);aspect-ratio:1;border:0;margin:0 auto 20px}
+.note {display:block;font-size:14px;font-weight:750}
+#status {font-size:12px;font-weight:500;margin-left:6px;color:#555a63}
+textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15px;line-height:1.6;border:1px solid #c7cad0;border-radius:8px;resize:vertical;font-weight:400}
+@media (max-width:1050px) {
+  main {padding-top:23px}
+  .tools {gap:8px}
+  .search {width:158px}
+  #cards {gap:9px}
+  .cardHead {padding:8px}
+  .cardTitle {font-size:16px}
+  .badge {font-size:10px;padding:3px 5px}
+  .caption {padding:8px 9px}
+}
+@media (max-width:870px) {
+  #cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  header {gap:13px}
+  .cardTitle {font-size:18px}
+  .caption {font-size:14px}
+  #filters {margin:12px 0;gap:4px 18px}
+  .search {flex:1;min-width:100px}
+}
+@media (max-width:620px) {
+  main {padding:18px 12px}
+  #cards {grid-template-columns:1fr;gap:11px}
+  .tools {width:100%;gap:7px;flex-wrap:wrap}
+  #sections button {padding:6px 9px;font-size:13px}
+  .search {padding:0 9px}
+  .control {width:37px}
+  .papers {font-size:13px}
+  .cardHead {padding:8px 11px}
+  .badge {font-size:11px;padding:3px 7px}
+  .caption {min-height:0;padding:9px 12px}
+  #filters {gap:3px 14px}
+  #filters button {font-size:13px;gap:5px}
+  .swatch {width:9px;height:9px}
+  .content {padding:10px 15px 20px}
+  .readerHead {padding:10px 13px}
+  #summary {font-size:16px}
+  .formula {font-size:15px;padding:9px 11px}
+  .controls button,select {font-size:12px;padding:6px}
+  #gif {margin-left:0}
+}
+@media print {
+  .tools,dialog,footer {display:none}
+  main {padding:0}
+  #cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card {break-inside:avoid}
+  * {print-color-adjust:exact}
+}
+
+.lab {max-width:1180px}
+.lab header nav {gap:20px}
+.lab header a,.lab .links a,.lab #next {font-weight:750;font-size:14px;color:#30353c}
+#modules {display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 30px}
+#modules a {padding:7px 11px;border:1px solid #b9bbb9;border-radius:7px;background:#fff;text-decoration:none;font-size:14px;font-weight:720;color:var(--ink)}
+#modules a[aria-current] {background:var(--ink);color:#fff;border-color:var(--ink)}
+#modules a:hover {border-color:var(--ink)}
+.lab .intro {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.lab h2 {font-size:clamp(23px,3vw,30px);letter-spacing:-.04em}
+.lab .intro p {color:#50545c;margin-top:6px;line-height:1.65}
+.lab select,.lab #reset,.lab #next {background:white;border:1px solid #b8babc;line-height:1.4;border-radius:7px;padding:8px 12px;font-size:14px;font-weight:650;white-space:nowrap}
+.workspace {display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+#controls,.visual,.explain,.question {background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+#controls {position:sticky;top:18px;padding:16px 18px}
+#controls label {display:block;font-weight:690;font-size:14px}
+#controls label+label {margin-top:21px}
+#controls output {float:right;color:#2348ae;font-variant-numeric:tabular-nums;font-weight:750}
+#controls input {display:block;width:100%;margin:9px 0 0;accent-color:#315fd4;cursor:pointer}
+#controls select {display:block;width:100%;margin-top:8px}
+#metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
+#metrics div {border:1px solid #c9cbd0;border-radius:9px;background:#fff;padding:10px 12px}
+#metrics span {display:block;font-size:13px;font-weight:650;color:#50565f}
+#metrics strong {font-size:19px;letter-spacing:-.035em;line-height:1.45;font-variant-numeric:tabular-nums;display:block;overflow-wrap:anywhere}
+#charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.visual:first-child:nth-last-child(3),.visual.wide {grid-column:1/-1}
+.lab h3 {font-size:15px;font-weight:780;line-height:1.5;padding:10px 14px;background:#e1e9fc;border-bottom:1px solid var(--line);margin:0}
+.visual:nth-child(2) h3 {background:#fce5da}
+.visual:nth-child(3) h3 {background:#e0f3e7}
+.visual canvas {width:100%;height:225px;display:block}
+.visual .body {padding:14px;overflow-x:auto}
+.bars {display:grid;gap:7px;align-items:center;font-size:13px;font-weight:650;grid-template-columns:max-content 1fr max-content}
+.track {position:relative;height:16px;background:#f0f1f3;border-radius:3px}
+.track span {position:absolute;top:0;bottom:0;border-radius:3px}
+.lab table {width:100%;border-spacing:0;text-align:center;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab td,.lab th {padding:8px;border-bottom:1px solid #e4e6ea}
+.lab th {color:#454951}
+.matrix td {font-size:19px;font-weight:750}
+.matrix .ok {color:#106e43;background:#e8f7ee}
+.matrix .err {background:#fff1e9;color:#b33d13}
+.timeline {display:grid;gap:3px;align-items:center;font-size:12px;text-align:center}
+.timeline span {padding:4px 1px;background:#f0f1f4;border-radius:3px}
+.timeline .P {color:white;background:#c44816}
+.timeline .D {color:white;background:#315fd4}
+.explain {margin-top:12px;padding:16px 19px;line-height:1.75}
+.explain .formula {margin:0 0 11px;background:#f2f4fa;font-size:15px}
+.links {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+#practice {color:#244ebf}
+#questions {display:grid;gap:12px}
+.question h3 {background:#fce5da}
+.question:nth-child(2) h3 {background:#e1e9fc}
+.question:nth-child(3) h3 {background:#e0f3e7}
+.question .body {padding:16px 20px}
+.question p {line-height:1.7;font-size:16px;font-weight:650}
+.question textarea {margin:12px 0;min-height:88px}
+.question summary {font-weight:710;cursor:pointer;color:#244ebf}
+.question details p {font-weight:450;font-size:15px;margin-top:8px}
+@media(max-width:940px){
+  .workspace {grid-template-columns:1fr}
+  #controls {position:static;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  #controls label+label {margin-top:0}
+}
+@media(max-width:680px){
+  .lab .intro {flex-wrap:wrap;gap:10px}
+  .lab header nav {gap:12px}
+  #modules {margin:16px 0 22px;gap:6px}
+  #modules a {font-size:12px;padding:6px 8px}
+  #charts {grid-template-columns:1fr}
+  #controls {grid-template-columns:1fr}
+  .lab .intro p {font-size:14px}
+  #metrics strong {font-size:17px}
+  .visual canvas {height:200px}
+  .question .body {padding:14px}
+  .explain {padding:13px}
+}
+</style>
+</head>
+<body>
+  <main class="lab">
+    <header>
+      <h1>ML <mark>Lab</mark></h1>
+      <nav aria-label="사이트 메뉴"><a href="../index.html">개념 노트</a><a href="../notes/index.html">논문</a></nav>
+    </header>
+    <nav id="modules" aria-label="학습 모듈"><a href="#evaluation">Model Evaluation</a>
+<a href="#quantization">Quantization</a>
+<a href="#systems">ML Systems</a>
+<a href="#inference">LLM Inference</a>
+<a href="#probability">Probability</a>
+<a href="#statistics">Statistics</a>
+<a href="#robot">Robot Learning</a>
+<a href="#gpu">GPU Computing</a>
+<a href="#interview">Mock Interview</a></nav>
+    <section id="experiment">
+      <div class="intro">
+        <div><h2 id="moduleTitle">Model Evaluation</h2><p id="desc">오차와 분류 임계값을 바꿔 지표가 어떻게 달라지는지 확인합니다.</p></div>
+        <button id="reset" hidden>초기화</button>
+      </div>
+      <noscript>실습에는 JavaScript가 필요합니다. <a href="../index.html">개념 노트에서 수식과 계산 예시를 읽을 수 있습니다.</a></noscript>
+      <div class="workspace">
+        <aside id="controls" aria-label="실습 조건" hidden></aside>
+        <div id="results">
+          <div id="metrics"></div>
+          <div id="charts"></div>
+          <div class="explain">
+            <div class="formula" id="equation"></div>
+            <p id="insight"></p>
+            <div class="links">
+              <a id="reference" target="_blank" rel="noopener">참고 자료 ↗</a>
+              <a id="practice" href="#interview">이 주제 면접 연습 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="interview" hidden>
+      <div class="intro">
+        <div><h2>Mock Interview</h2><p>답변을 적고 해설과 비교해 보세요. 작성한 답은 이 브라우저에 저장됩니다.</p></div>
+        <select id="topic" aria-label="면접 주제"></select>
+      </div>
+      <div id="questions"></div>
+      <div class="links"><a id="back" href="#evaluation">실습으로 돌아가기</a><button id="next">다음 주제 →</button></div>
+    </section>
+  </main>
+  <script>// All rates and timings are illustrative inputs, not hardware benchmarks.
+const fmt = (value, digits = 3) => Number(value.toFixed(digits)).toLocaleString('en-US');
+const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+const sum = xs => xs.reduce((a, b) => a + b, 0);
+const pct = x => x == null ? '—' : fmt(x * 100, 1) + '%';
+const ratio = (a, b) => b ? a / b : null;
+const seq = n => Array.from({length:n}, (_, i) => i);
+const slider = (key, label, min, max, step, value, unit = '') => ({key, label, min, max, step, value, unit});
+const picker = (key, label, choices, value = choices[0]) => ({key, label, choices, value});
+const fields = (...rows) => rows;
+const blue = '#315fd4', orange = '#d94b19', green = '#168051', gray = '#a3a7af';
+const bar = (label, value, color = blue, display = fmt(value)) => ({label, value, color, display});
+
+function evaluation({error, threshold}) {
+  const errors = [-1, 0, 2, -1, error];
+  const mae = mean(errors.map(Math.abs)), mse = mean(errors.map(x => x*x));
+  const positives = [.96, .83, .73, .52, .28], negatives = [.78, .54, .37, .22, .09];
+  function classify(cut) {
+    const tp = positives.filter(s => s >= cut).length, fp = negatives.filter(s => s >= cut).length;
+    const fn = positives.length - tp, tn = negatives.length - fp;
+    return {tp, fp, fn, tn, point:[fp / negatives.length, tp / positives.length]};
+  }
+  const {tp, fp, fn, tn, point} = classify(threshold);
+  const roc = [ [0,0], ...positives.concat(negatives).sort((a,b) => b-a).map(cut => classify(cut).point) ];
+  const auc = sum(roc.slice(1).map(([x,y], i) => (x - roc[i][0]) * (y + roc[i][1]) / 2));
+  return {
+    metrics:fields(['MAE',fmt(mae)],['MSE',fmt(mse)],['RMSE',fmt(Math.sqrt(mse))],
+      ['Precision',pct(ratio(tp,tp+fp))],['Recall',pct(ratio(tp,tp+fn))],['F1',pct(2*tp/(2*tp+fp+fn))],['ROC AUC',fmt(auc)]),
+    charts:[
+      {title:'회귀 오차 · 예측 − 정답', bars:errors.map((x,i)=>bar('표본 '+(i+1),x,x<0?orange:blue))},
+      {title:'분류 · 점수 ≥ '+fmt(threshold), matrix:[[tp,fn],[fp,tn]]},
+      {title:'ROC · 주황색 점이 현재 임계값', plot:[{points:[[0,0],[1,1]],color:gray},{points:roc,color:blue},{points:[point],color:orange}], x:'FPR', y:'TPR', bounds:[0,1,0,1]}
+    ],
+    formula:'MAE = 평균 |e|    MSE = 평균 e²    RMSE = √MSE\nPrecision = TP / (TP + FP)    Recall = TP / (TP + FN)\nF1 = 2TP / (2TP + FP + FN)    FPR = FP / (FP + TN)',
+    insight:'마지막 오차를 키워 제곱 손실의 민감도를 비교하세요. 분류 점수는 고정되어 있어 임계값이 바뀌면 ROC 위의 점만 움직입니다. 양성 예측이 없으면 Precision은 정의되지 않습니다.'
+  };
+}
+
+// Nearest representable finite value with ties rounded to an even mantissa.
+function roundEven(x) {
+  const lo = Math.floor(x);
+  if (x - lo === .5) return lo + lo % 2;
+  return Math.round(x);
+}
+const formats = {
+  INT8: [127,0,0], 'FP8 E4M3': [448,3,-6], 'FP8 E5M2': [57344,2,-14],
+  BF16: [(2-2**-7)*2**127,7,-126]
+};
+function quantize(x, format, clip) {
+  const [limit, fraction, minExp] = formats[format];
+  const scale = format === 'BF16' ? 1 : clip / limit;
+  const clipped = Math.max(-clip, Math.min(clip,x));
+  const raw = Math.abs(clipped) / scale;
+  const step = fraction ? 2**(Math.max(minExp, Math.floor(Math.log2(raw))) - fraction) : 1;
+  const encoded = Math.sign(clipped)*Math.min(limit,roundEven(raw/step)*step);
+  return {clipped, encoded, restored:encoded*scale, scale};
+}
+function quantization({format,clip,outlier}) {
+  const data = [-1.37,-.23,.08,.73,1.19,2.31,outlier];
+  const rows = data.map(x=>quantize(x,format,clip));
+  const rms = fn => Math.sqrt(mean(rows.map((r,i)=>fn(r,data[i])**2)));
+  return {
+    metrics:fields(['Scale',rows[0].scale.toPrecision(5)],['잘린 값',rows.filter((r,i)=>r.clipped!==data[i]).length+'개'],
+      ['Clipping RMSE',fmt(rms((r,x)=>r.clipped-x),5)],['반올림 RMSE',fmt(rms(r=>r.restored-r.clipped),5)],['전체 RMSE',fmt(rms((r,x)=>r.restored-x),5)]),
+    charts:[{title:'원본 → 복원 · 주황색은 범위 초과',bars:rows.map((r,i)=>bar(fmt(data[i]),r.restored,r.clipped!==data[i]?orange:blue,fmt(r.restored,5)))},
+      {title:'값별 오차',table:[['원본 x','clip(x)','저장값 q','복원값','절대 오차'],...rows.map((r,i)=>[data[i],r.clipped,r.encoded,r.restored,Math.abs(r.restored-data[i])].map(x=>fmt(x,6)))]}],
+    formula:'s = clip / maxFinite    q = round_format(clip(x, −c, c) / s)    x̂ = s × q\nINT8 ±127 · E4M3 ±448 · E5M2 ±57,344 · BF16은 s = 1',
+    insight:'대칭 양자화에서 c는 클리핑 한계입니다. 작은 c는 이상치를 자르지만 작은 값의 표현을 개선할 수 있습니다. 두 오차는 같은 샘플에 겹칠 수 있어 RMSE를 단순히 더하지 않습니다. BF16에는 비교를 위해 선택한 클리핑만 적용합니다.'
+  };
+}
+function percentile(values, p) {
+  return [...values].sort((a,b)=>a-b)[Math.ceil(p*values.length)-1];
+}
+function systems({batch,arrival,tail}) {
+  const times = [], spans = [];
+  let end = 0;
+  for(let i=0; i<100; i+=batch) {
+    const count = Math.min(100-i,batch), ready = (i+count-1)*arrival;
+    const start = Math.max(end,ready);
+    end = start + 5 + count*1.4 + (i<=93 && i+count>93 ? tail : 0);
+    for(let j=0;j<count;j++) times.push(end-(i+j)*arrival);
+    spans.push([start,end]);
+  }
+  const percentiles = [.5,.95,.99].map(p=>percentile(times,p));
+  return {
+    metrics:fields(['처리량',fmt(100000/end,1)+' req/s'],['평균 지연',fmt(mean(times),1)+' ms'],
+      ...percentiles.map((v,i)=>[['P50','P95','P99'][i],fmt(v,1)+' ms'])),
+    charts:[{title:'요청별 지연 · 도착 순서',plot:[{points:times.map((y,i)=>[i+1,y]),color:blue}],x:'요청 번호',y:'ms',bounds:[1,100,0,Math.max(...times)*1.1]},
+      {title:'배치별 실행 시간 · 시작–종료',bars:spans.slice(0,6).map(([start,end],i)=>bar('배치 '+(i+1),end-start,blue,fmt(start,1)+'–'+fmt(end,1)+' ms'))}],
+    formula:'지연 = 완료 시각 − 도착 시각    처리량 = 100 / 전체 시간(초)\nPp = 정렬한 지연 중 ⌈p × 100⌉번째 값 (p는 0~1)',
+    insight:'요청 100개가 일정 간격으로 도착합니다. 하나의 서버가 배치가 찰 때까지 기다린 뒤 5 + 1.4 × 배치 크기(ms)만큼 실행합니다. 94번째 요청을 포함한 배치에만 추가 지연을 넣습니다. 큰 배치가 처리량을 높여도 대기 시간은 길어질 수 있습니다.'
+  };
+}
+function scheduleRequests(continuous, slots) {
+  const lengths = [2,6,3,5,2,4,1,3];
+  const timeline = lengths.map(()=>[]);
+  let next = 0, active = [], step = 0;
+  while(next < lengths.length || active.length) {
+    if(continuous || active.length === 0) {
+      while(active.length < slots && next < lengths.length) active.push(next++);
+    }
+    for (const i of active) timeline[i][step] = timeline[i].filter(Boolean).length ? 'D' : 'P';
+    active = active.filter(i=>timeline[i].filter(Boolean).length <= lengths[i]);
+    step++;
+  }
+  return {timeline, step, utilization:sum(lengths.map(n=>n+1))/(step*slots)};
+}
+function inference({prompt,output,heads,slots,mode}) {
+  const bytes = 2*32*heads*128*2*(prompt+output);
+  const {timeline,step,utilization} = scheduleRequests(mode==='Continuous',slots);
+  return {
+    metrics:fields(['Prefill',prompt+' 토큰'],['Decode',output-1+'회'],['요청당 KV',fmt(bytes/2**20,2)+' MiB'],['슬롯 전체 KV',fmt(slots*bytes/2**20,2)+' MiB'],['스케줄 길이',step+' 단계'],['슬롯 사용률',pct(utilization)]),
+    charts:[{title:'요청 8개 · P = Prefill, D = Decode',timeline,step},
+      {title:'KV 캐시 · 요청 1개',bars:[bar('입력',prompt,blue,prompt+' 토큰'),bar('생성 후',prompt+output,green,(prompt+output)+' 토큰')]}],
+    formula:'KV bytes = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 원소 바이트 × 토큰 수',
+    insight:'32층, 헤드 차원 128, BF16 2바이트를 가정합니다. Prefill에서 첫 토큰을 예측하고 나머지를 한 번에 하나씩 Decode합니다. 캐시 용량은 마지막 생성 토큰까지 저장할 수 있도록 잡습니다. 스케줄은 별도의 예시로 P와 D를 각각 한 단계로 세고, D 횟수는 요청마다 다릅니다. Continuous는 비는 슬롯을 즉시 채웁니다.'
+  };
+}
+function probability({score,temp,confidence}) {
+  const logits = [score,1,0], weights = logits.map(z=>Math.exp((z-Math.max(...logits))/temp));
+  const probs = weights.map(x=>x/sum(weights)), target = [.7,.2,.1];
+  const ce = -Math.log(probs[0]), kl = sum(target.map((p,i)=>p*Math.log(p/probs[i])));
+  const bins = [[.3,.25],[.5,.55],[.7,.65],[confidence,.8]];
+  const ece = mean(bins.map(([pred,actual])=>Math.abs(pred-actual)));
+  return {
+    metrics:fields(['정답 A 확률',pct(probs[0])],['Cross-entropy',fmt(ce)+' nat'],['KL(P ‖ Q)',fmt(kl)+' nat'],['ECE',pct(ece)]),
+    charts:[{title:'Softmax · 정답 A',bars:probs.map((p,i)=>bar('ABC'[i],p,i===0?green:blue,pct(p)))},
+      {title:'Calibration · 신뢰도와 실제 정답률',plot:[{points:[[0,0],[1,1]],color:gray},{points:bins,color:orange,dots:true}],bounds:[0,1,0,1],x:'신뢰도',y:'정답률'}],
+    formula:'Qᵢ = exp(zᵢ/T) / Σ exp(zⱼ/T)    CE = −log Q(A)\nKL(P ‖ Q) = Σ Pᵢ log(Pᵢ / Qᵢ)    ECE = Σ (nᵦ/n) |accᵦ − confᵦ|',
+    insight:'정답이 A인 한 표본의 CE와 기준 분포 P = (0.7, 0.2, 0.1)에 대한 KL을 비교합니다. 자연로그를 씁니다. 보정 그래프는 표본 수가 같은 별도 그룹 4개입니다. 마지막 그룹의 실제 정답률은 80%로 고정하고 신뢰도만 바꿉니다.'
+  };
+}
+function statistics({n,level,complexity}) {
+  let seed = 42;
+  function random() {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/2**32;
+  }
+  const data = seq(n).map(()=>Math.round(40+random()*30));
+  const samples = seq(1000).map(()=>mean(seq(n).map(()=>data[Math.floor(random()*n)]))).sort((a,b)=>a-b);
+  const alpha = (100-level)/200, low = samples[Math.floor(1000*alpha)], high = samples[Math.ceil(1000*(1-alpha))-1];
+  const bias2 = 9/complexity, variance = .18*complexity**2;
+  const bins = seq(12).map(()=>0), min = samples[0], span = samples.at(-1)-min || 1;
+  for (const v of samples) bins[Math.min(11,Math.floor((v-min)/span*12))]++;
+  return {
+    metrics:fields(['표본 평균',fmt(mean(data),2)],['구간 하한',fmt(low,2)],['구간 상한',fmt(high,2)],['구간 폭',fmt(high-low,2)],['예상 MSE',fmt(bias2+variance+1,2)]),
+    charts:[{title:'Bootstrap · 평균 1,000개',bars:bins.map((x,i)=>bar(fmt(min+span*(i+.5)/12,1),x,blue,x+'회'))},
+      {title:'Bias–Variance · 설명용 모형',bars:[bar('Bias²',bias2,orange),bar('Variance',variance,blue),bar('Noise',1,gray)]}],
+    formula:'신뢰구간 = 재표본 평균의 하위·상위 백분위수\nE[(ŷ − y)²] = Bias² + Variance + σ²',
+    insight:'원래 표본에서 같은 크기로 복원 추출해 평균을 1,000번 구합니다. 구간은 백분위 방식이며 표본이 독립이라는 가정이 중요합니다. 별도의 편향·분산 예시는 복잡도 k에서 편향² = 9/k, 분산 = 0.18k², 잡음 = 1로 둡니다.'
+  };
+}
+function robot({chunk,execute,shift,noise,weight}) {
+  const horizon = 16, run = Math.min(chunk,execute);
+  // Move in 1-D. The target jumps at tick 4; the controller only observes it when replanning.
+  const path = [[0,0]], targets = [], updates = [];
+  let x = 0, plan = [];
+  for(let i=0;i<horizon;i++) {
+    const target = i<4?8:8+shift;
+    targets.push([i,target],[i+1,target]);
+    if(i%run===0) {
+      updates.push([i,x]);
+      const increment = Math.min(1,Math.max(-1,(target-x)/chunk));
+      plan = seq(chunk).map(()=>increment);
+    }
+    x += plan[i%run];
+    path.push([i+1,x]);
+  }
+  const diffusion = seq(11).map(i=>[i, 1+noise/100*Math.cos(i*2.4)*(1-i/10)**2]);
+  return {
+    metrics:fields(['예측 길이',chunk+'단계'],['실행 길이',run+'단계'],['정책 호출',updates.length+'회'],['최종 위치 오차',fmt(Math.abs(x-8-shift))+' cm']),
+    charts:[{title:'Action Chunking · 주황 목표, 파랑 손끝, 초록 재관측',plot:[{points:targets,color:orange},{points:path,color:blue},{points:updates,color:green,dots:true}],x:'단계',y:'cm',bounds:[0,16,-1,17]},
+      {title:'BC · 위로 '+weight+'%, 아래로 '+(100-weight)+'%',bars:[bar('위로',1,green),bar('아래로',-1,blue),bar('평균',weight/50-1,orange)]},
+      {title:'Diffusion Policy · 노이즈를 줄이는 예시',plot:[{points:diffusion,color:blue}],x:'제거 단계',y:'행동',bounds:[0,10,-.2,2.2]}],
+    formula:'BC: min 평균 ‖π(o) − a‖²    Diffusion: A ∼ p(A | O)\n예측 K단계 → 앞의 min(K, 실행 길이)단계 실행 → 재관측',
+    insight:'목표는 4단계 후 이동합니다. 1차원 예시는 남은 거리를 예측 길이로 나눠 최대 1cm씩 이동합니다. BC에서 두 방향의 시연이 반반이면 제곱 오차를 최소화하는 평균 행동은 0입니다. 확산 그림은 한 방향의 행동을 선택한 뒤 노이즈가 줄어드는 예시입니다. 두 그림 모두 학습 원리를 설명하는 모형입니다.'
+  };
+}
+function gpu({bandwidth,peak,intensity,threads,count}) {
+  const memoryLimit = bandwidth * intensity / 1000;
+  const knee = peak * 1000 / bandwidth;
+  const blocks = Math.ceil(count/threads), extra = blocks*threads-count;
+  const limit = Math.max(knee*1.3,intensity*1.1);
+  const performance = x=>Math.min(peak,bandwidth*x/1000);
+  return {
+    metrics:fields(['성능 상한',fmt(performance(intensity))+' TFLOP/s'],['병목',memoryLimit<peak?'메모리':memoryLimit>peak?'연산':'경계'],['전환점',fmt(knee)+' FLOP/B'],['블록 수',fmt(blocks)],['여분 스레드',fmt(extra)]),
+    charts:[{title:'Roofline · 주황색 점이 현재 커널',plot:[{points:[[0,0],[knee,peak],[limit,peak]],color:blue},{points:[[intensity,performance(intensity)]],color:orange}],x:'FLOP/B',y:'TFLOP/s',bounds:[0,limit,0,peak*1.17]},
+      {title:'CUDA · 마지막 블록의 스레드',bars:[bar('유효',threads-extra,green),bar('범위 밖',extra,gray)]}],
+    formula:'상한 = min(최대 연산량, 대역폭 × 연산 집약도)\nint i = blockIdx.x * blockDim.x + threadIdx.x;\nif (i < N) y[i] = x[i] + z[i];',
+    insight:'1 GB/s × 1 FLOP/B = 0.001 TFLOP/s입니다. 주어진 대역폭과 연산량으로 구한 이론 상한이며 실측값은 아닙니다. 아래 예시는 1차원 벡터 덧셈으로, 스레드가 배열 끝을 넘어가면 조건문으로 접근을 막습니다. FP32 덧셈의 이상적인 집약도는 읽기 8바이트와 쓰기 4바이트당 1 FLOP입니다.'
+  };
+}
+const labs = [
+  {id:'evaluation',name:'Model Evaluation',tag:'평가',summary:'오차와 분류 임계값을 바꿔 지표가 어떻게 달라지는지 확인합니다.',
+    controls:[slider('error','마지막 예측 오차',-15,15,1,5),slider('threshold','분류 임계값',0,1,.01,.5)],compute:evaluation,
+    source:'https://scikit-learn.org/stable/modules/model_evaluation.html'},
+  {id:'quantization',name:'Quantization',tag:'정밀도',summary:'INT8, FP8, BF16에서 클리핑과 반올림 오차를 비교합니다.',
+    controls:[picker('format','저장 형식',Object.keys(formats)),slider('clip','클리핑 한계',.25,16,.25,4),slider('outlier','이상치',1,16,.25,8)],compute:quantization,
+    source:'https://arxiv.org/abs/2209.05433'},
+  {id:'systems',name:'ML Systems',tag:'서빙',summary:'배치 크기와 요청 간격, 지연 급증이 처리량과 P99에 미치는 영향을 봅니다.',
+    controls:[slider('batch','배치 크기',1,32,1,8),slider('arrival','도착 간격',1,20,1,3,' ms'),slider('tail','추가 지연',0,300,5,100,' ms')],compute:systems,
+    source:'https://sre.google/sre-book/monitoring-distributed-systems/'},
+  {id:'inference',name:'LLM Inference',tag:'추론',summary:'KV 캐시 크기를 계산하고 고정 배치와 연속 배치의 빈 슬롯을 비교합니다.',
+    controls:[slider('prompt','입력 토큰',128,8192,128,1024),slider('output','생성 토큰',1,1024,1,256),picker('heads','KV 헤드 수',[1,4,8,16,32],8),slider('slots','동시 슬롯',1,8,1,3),picker('mode','배치 방식',['Continuous','Static'])],compute:inference,
+    source:'https://huggingface.co/docs/transformers/main/continuous_batching'},
+  {id:'probability',name:'Probability',tag:'확률',summary:'Softmax 온도와 정답 점수를 바꿔 교차 엔트로피, KL, 보정 오차를 읽습니다.',
+    controls:[slider('score','A의 로짓',-4,5,.1,2),slider('temp','온도 T',.2,3,.1,1),slider('confidence','마지막 그룹 신뢰도',.7,1,.01,.95)],compute:probability,
+    source:'https://scikit-learn.org/stable/modules/calibration.html'},
+  {id:'statistics',name:'Statistics',tag:'통계',summary:'Bootstrap 신뢰구간과 모델 복잡도에 따른 편향·분산을 비교합니다.',
+    controls:[slider('n','표본 크기',5,150,5,30),picker('level','신뢰 수준 (%)',[90,95,99],95),slider('complexity','모델 복잡도',1,10,1,3)],compute:statistics,
+    source:'https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html'},
+  {id:'robot',name:'Robot Learning',tag:'로봇',summary:'행동 묶음과 재관측 주기를 바꾸고 BC, Diffusion Policy의 차이를 살펴봅니다.',
+    controls:[slider('chunk','예측 길이',1,16,1,8),slider('execute','실행 길이',1,16,1,4),slider('shift','목표 이동',-6,6,1,4,' cm'),slider('weight','위로 가는 시연',0,100,5,50,'%'),slider('noise','초기 노이즈',0,100,1,80,'%')],compute:robot,
+    source:'https://arxiv.org/abs/2303.04137'},
+  {id:'gpu',name:'GPU Computing',tag:'GPU',summary:'Roofline의 병목을 찾고 CUDA 커널의 블록과 스레드 수를 계산합니다.',
+    controls:[slider('bandwidth','대역폭',100,3000,100,1000,' GB/s'),slider('peak','최대 연산량',5,200,5,60,' TFLOP/s'),slider('intensity','연산 집약도',1,250,1,32,' FLOP/B'),picker('threads','블록당 스레드',[32,64,128,256,512,1024],256),slider('count','배열 길이 N',1,4096,1,1000)],compute:gpu,
+    source:'https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html'}
+];
+
+// Topic, concept question, primary answer, calculation, answer, follow-up, explanation.
+const questions = [
+  ['evaluation','정확도가 높은데도 모델을 배포하기 어려운 경우는 언제일까요?',
+    '양성이 드물면 전부 음성으로 예측해도 정확도가 높습니다. 놓친 양성의 비용이 크면 Recall과 FN을 함께 봐야 합니다.',
+    'TP = 20, FP = 5, FN = 10일 때 Precision, Recall, F1을 구하세요.',
+    'Precision은 20/25 = 80%, Recall은 20/30 ≈ 66.7%, F1은 40/55 ≈ 72.7%입니다.',
+    '임계값을 낮추면 ROC AUC도 커질까요?',
+    '같은 점수에서 임계값만 바꾸면 ROC 위의 운영 지점이 바뀝니다. 순위와 전체 곡선이 그대로이므로 AUC는 같습니다.'],
+  ['quantization','클리핑 한계를 키우면 왜 작은 값의 오차가 커질 수 있나요?',
+    '대칭 INT8에서 표현 가능한 정수 범위가 고정되어 있으므로 한계를 키우면 복원 간격도 커집니다. 이상치 손실과 반올림 오차 사이에 trade-off가 생깁니다.',
+    'INT8 범위를 ±127로 쓰고 한계가 2.54라면 x = 1.23과 x = 3.1의 복원값은 무엇인가요? 동률은 짝수로 반올림합니다.',
+    '스케일은 2.54 / 127 = 0.02입니다. 1.23은 61.5를 62로 반올림해 1.24가 됩니다. 3.1은 127로 포화되어 2.54가 됩니다.',
+    'E4M3와 E5M2 중 넓은 범위와 높은 유효 정밀도를 각각 어디서 얻나요?',
+    'E5M2는 지수 비트가 하나 더 있어 범위가 넓습니다. E4M3는 가수 비트가 하나 더 있어 같은 지수 구간에서 더 촘촘합니다.'],
+  ['systems','처리량이 높아졌는데 지연도 길어진 이유는 무엇일까요?',
+    '배치에서 고정 비용을 공유하더라도 요청이 모이기를 기다리는 시간과 서버 큐 대기가 늘 수 있습니다. 도착부터 완료까지 측정해야 합니다.',
+    '배치 8개를 20ms마다 처리하는 시스템의 최대 처리량은? 100개 요청 중 98개가 20ms, 2개가 200ms이면 P99는?',
+    '8 / 0.020 = 400 req/s입니다. 최근접 순위 방식의 P99는 99번째 값인 200ms입니다.',
+    '평균 지연만 추적하면 어떤 문제가 있나요?',
+    '이 예시 평균은 23.6ms입니다. 긴 지연을 겪은 사용자 비중을 파악하려면 백분위수, 요청 수, 측정 구간을 함께 봅니다.'],
+  ['inference','Prefill과 Decode는 어떤 연산을 수행하며 KV 캐시는 왜 필요한가요?',
+    'Prefill에서 입력 토큰들을 처리하고 키와 값을 저장합니다. Decode에서는 새 토큰의 질의가 캐시에 있는 과거 키·값을 참조하므로 이전 토큰의 투영을 매번 다시 계산할 필요가 없습니다.',
+    '32층, KV 헤드 8개, 헤드 차원 128, BF16, 캐시 길이 1,024인 요청 한 개의 KV 메모리는?',
+    '2 × 32 × 8 × 128 × 2 × 1,024 = 134,217,728바이트, 즉 128 MiB입니다. 첫 2는 키와 값, 두 번째 2는 원소당 바이트 수입니다.',
+    'Continuous Batching은 언제 유리하고 첫 토큰 지연에는 어떤 영향을 줄 수 있나요?',
+    '길이가 제각각인 요청이 많으면 빈 슬롯을 빨리 채울 수 있습니다. 긴 prefill을 함께 실행하면 진행 중인 decode를 지연시킬 수 있으므로 스케줄링과 토큰 예산을 확인합니다.'],
+  ['probability','교차 엔트로피와 KL 발산의 관계를 설명해 주세요.',
+    'H(P,Q) = H(P) + KL(P ‖ Q)입니다. 정답 분포 P를 고정하면 Q에 대한 교차 엔트로피와 KL의 최소화는 같은 해를 갖습니다.',
+    '정답이 A이고 모델이 A에 0.8을 할당했다면 자연로그 기준 손실은? 0.2라면?',
+    '−ln(0.8) ≈ 0.223 nat, −ln(0.2) ≈ 1.609 nat입니다.',
+    '정확도가 같으면 모델의 보정 상태도 같을까요?',
+    '같은 클래스를 예측해도 확률이 다를 수 있습니다. 신뢰도 90%로 예측한 사례의 실제 정답률이 70%라면 이 구간은 과신합니다.'],
+  ['statistics','Bootstrap에서 복원 추출을 사용하는 이유는 무엇인가요?',
+    '관측한 표본의 경험 분포로부터 새로운 표본을 뽑는 과정을 모사합니다. 원본 전체를 비복원으로 다시 뽑으면 표본 평균이 항상 같습니다.',
+    '표본 [2,4,6]에서 [2,2,6]을 뽑았습니다. 새 평균은? 편향이 2, 분산이 3, 잡음 분산이 1이면 예상 MSE는?',
+    '평균은 10/3 ≈ 3.33입니다. 예상 MSE는 편향의 제곱 4에 분산 3과 잡음 1을 더한 8입니다.',
+    '로봇 시연 프레임을 독립적으로 재표집하면 어떤 문제가 생기나요?',
+    '연속 프레임은 상관되어 있어 독립 샘플로 취급하면 불확실성을 과소평가할 수 있습니다. 시연 단위나 시간 블록 단위 재표집을 고려합니다.'],
+  ['robot','제곱 오차를 쓰는 BC가 다봉 행동 분포에서 실패하는 이유는?',
+    '같은 관측에서 양쪽으로 장애물을 피하는 시연을 섞으면 조건부 평균이 장애물 방향을 가리킬 수 있습니다. Diffusion Policy는 관측 조건부 행동 분포에서 묶음을 샘플링합니다.',
+    '16단계를 예측해 매번 8단계만 실행합니다. 40단계에 필요한 정책 호출 수는? 실행 길이를 4로 줄이면?',
+    '초기 호출을 포함해 40/8 = 5번입니다. 4단계씩 실행하면 10번입니다.',
+    '재관측을 더 자주 하면 어떤 비용이 생기나요?',
+    '환경 변화에 빨리 반응할 수 있지만 정책 호출 비용이 증가하고 새 묶음 사이에 불연속이 생길 수 있습니다. 추론 지연과 행동 일관성을 함께 확인합니다.'],
+  ['gpu','Roofline에서 연산 집약도가 무엇을 뜻하나요?',
+    '메모리에서 이동한 바이트당 수행하는 부동소수점 연산 수입니다. 대역폭과 곱하면 메모리 이동에 의해 제한되는 연산량을 얻습니다.',
+    '대역폭 1,000 GB/s, 피크 60 TFLOP/s, 집약도 32 FLOP/B이면 상한은? N = 1,000, 블록 256스레드라면 몇 블록인가요?',
+    '메모리 상한은 32 TFLOP/s라 연산 피크보다 작습니다. ⌈1,000/256⌉ = 4블록이며 24개 스레드는 범위를 벗어납니다.',
+    '이론 상한보다 실측 성능이 낮다면 무엇을 점검하나요?',
+    '메모리 접근이 연속적인지, 데이터 재사용과 캐시 적중률이 어떤지, 점유율과 커널 실행 오버헤드가 병목인지 프로파일러로 확인합니다.']
+];
+
+const byId = id => document.getElementById(id);
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+let current = labs[0];
+let values = {};
+const answers = new Map();
+
+function graph(chart) {
+  const canvas = element('canvas');
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label',chart.title);
+  function draw() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!width || !height) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = width*dpr;
+    canvas.height = height*dpr;
+    const c = canvas.getContext('2d');
+    c.scale(dpr,dpr);
+    const [lo,hi,bottom,top] = chart.bounds;
+    const px = x => 49 + (x-lo)/(hi-lo)*(width-72);
+    const py = y => height-39 - (y-bottom)/(top-bottom)*(height-66);
+    c.font = '12px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.fillStyle = '#555b68';
+    c.fillText(chart.x,width/2,height-5);
+    c.fillText(chart.y,32,16);
+    for(let i=0;i<=4;i++) {
+      const x=lo+(hi-lo)*i/4, y=bottom+(top-bottom)*i/4;
+      c.fillStyle='#e3e6eb';
+      c.fillRect(px(lo),py(y),px(hi)-px(lo),1);
+      c.fillStyle='#555b68';
+      c.textAlign='right';
+      c.fillText(fmt(y,2),px(lo)-6,py(y)+4);
+      c.textAlign='center';
+      c.fillText(fmt(x,2),px(x),height-21);
+    }
+    for(const series of chart.plot) {
+      c.strokeStyle=series.color;
+      c.fillStyle=series.color;
+      c.lineWidth=2.4;
+      c.lineJoin='round';
+      if (!series.dots && series.points.length>1) {
+        c.beginPath();
+        for (const [x,y] of series.points) c.lineTo(px(x),py(y));
+        c.stroke();
+      }
+      if(series.dots || series.points.length===1) {
+        for(const [x,y] of series.points) {
+          c.beginPath();
+          c.arc(px(x),py(y),5,0,Math.PI*2);
+          c.fill();
+        }
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+  canvas.redraw = draw;
+  return canvas;
+}
+function bars(rows) {
+  const body=element('div',null,'body bars');
+  const min=Math.min(0,...rows.map(r=>r.value)),max=Math.max(0,...rows.map(r=>r.value));
+  const span=max-min || 1;
+  for(const row of rows) {
+    const track=element('div',null,'track'), fill=element('span');
+    fill.style.left=(Math.min(0,row.value)-min)/span*100+'%';
+    fill.style.width=Math.abs(row.value)/span*100+'%';
+    fill.style.backgroundColor=row.color;
+    track.append(fill);
+    body.append(element('span',row.label),track,element('span',row.display));
+  }
+  return body;
+}
+function table(chart) {
+  const body=element('div',null,'body'), grid=element('table');
+  const rows = chart.matrix ? [['실제 ↓ / 예측 →','양성','음성'],['양성',...chart.matrix[0]],['음성',...chart.matrix[1]]] : chart.table;
+  if (chart.matrix) grid.className='matrix';
+  rows.forEach((row,i)=>{
+    const tr=element('tr');
+    row.forEach((value,j)=>{
+      const heading=!i || (chart.matrix && !j);
+      const cell=element(heading?'th':'td',value);
+      if (chart.matrix && !heading) {
+        cell.className=i===j?'ok':'err';
+        cell.textContent=[['TP','FN'],['FP','TN']][i-1][j-1]+' '+value;
+      }
+      tr.append(cell);
+    });
+    grid.append(tr);
+  });
+  body.append(grid);
+  return body;
+}
+function timeline(chart) {
+  const body=element('div',null,'body'), grid=element('div',null,'timeline');
+  grid.style.gridTemplateColumns='40px repeat('+chart.step+',minmax(20px,1fr))';
+  grid.append(element('b','단계'));
+  for(let i=0;i<chart.step;i++) grid.append(element('b',i+1));
+  chart.timeline.forEach((row,i)=>{
+    grid.append(element('b','요청 '+(i+1)));
+    for(let j=0;j<chart.step;j++) grid.append(element('span',row[j]||'·',row[j]));
+  });
+  body.append(grid);
+  return body;
+}
+function visualize(chart) {
+  const panel=element('section',null,'visual');
+  panel.append(element('h3',chart.title));
+  if(chart.timeline || chart.table) panel.classList.add('wide');
+  if(chart.plot) panel.append(graph(chart));
+  else if(chart.bars) panel.append(bars(chart.bars));
+  else if(chart.timeline) panel.append(timeline(chart));
+  else panel.append(table(chart));
+  return panel;
+}
+function update() {
+  const result=current.compute(values);
+  byId('metrics').replaceChildren(...result.metrics.map(([name,value])=>{
+    const item=element('div');
+    item.append(element('span',name),element('strong',value));
+    return item;
+  }));
+  byId('charts').replaceChildren(...result.charts.map(visualize));
+  byId('equation').textContent=result.formula;
+  byId('insight').textContent=result.insight;
+}
+function reset() {
+  values={};
+  const controls=byId('controls');
+  controls.replaceChildren();
+  for(const config of current.controls) {
+    const label=element('label',config.label);
+    const input=element(config.choices?'select':'input');
+    const value=element('output');
+    if(config.choices) {
+      for (const choice of config.choices) input.add(new Option(choice,choice));
+    } else {
+      input.type='range';
+      input.min=config.min;
+      input.max=config.max;
+      input.step=config.step;
+      label.append(value);
+    }
+    input.value=config.value;
+    values[config.key]=config.value;
+    value.textContent=config.value+(config.unit||'');
+    input.oninput=()=>{
+      values[config.key]=typeof config.value==='number'?Number(input.value):input.value;
+      value.textContent=input.value+(config.unit||'');
+      update();
+    };
+    label.append(input);
+    controls.append(label);
+  }
+  update();
+}
+function practice() {
+  current=labs.find(lab=>lab.id===byId('topic').value) || labs[0];
+  const row=questions.find(q=>q[0]===current.id);
+  byId('questions').replaceChildren();
+  byId('back').href='#'+current.id;
+  ['개념 질문','직접 계산','꼬리 질문'].forEach((title,i)=>{
+    const panel=element('article',null,'question'), body=element('div',null,'body');
+    const input=element('textarea'), answer=element('details');
+    const key='robot-everything:interview:'+current.id+':'+i;
+    input.rows=3;
+    input.setAttribute('aria-label',title+' 답변');
+    input.placeholder='내 답변';
+    try {input.value=localStorage.getItem(key)||'';} catch {}
+    if(answers.has(key)) input.value=answers.get(key);
+    input.oninput=()=>{
+      answers.set(key,input.value);
+      try {localStorage.setItem(key,input.value);} catch {}
+    };
+    answer.append(element('summary','해설 보기'),element('p',row[2*i+2]));
+    body.append(element('p',row[2*i+1]),input,answer);
+    panel.append(element('h3',title),body);
+    byId('questions').append(panel);
+  });
+}
+function navigate() {
+  const id=location.hash.slice(1);
+  const interview=id==='interview';
+  byId('experiment').hidden=interview;
+  byId('interview').hidden=!interview;
+  if(!interview) current=labs.find(lab=>lab.id===id)||labs[0];
+  for(const link of byId('modules').children) {
+    if(link.hash==='#'+(interview?'interview':current.id)) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if(interview) {
+    byId('topic').value=current.id;
+    practice();
+    return;
+  }
+  byId('moduleTitle').textContent=current.name;
+  byId('desc').textContent=current.summary;
+  byId('reference').href=current.source;
+  reset();
+}
+for(const lab of labs) byId('topic').add(new Option(lab.name,lab.id));
+byId('topic').onchange=practice;
+byId('next').onclick=()=>{
+  byId('topic').selectedIndex=(byId('topic').selectedIndex+1)%labs.length;
+  practice();
+  byId('interview').scrollIntoView({block:'start'});
+};
+byId('controls').hidden=false;
+byId('reset').hidden=false;
+byId('reset').onclick=reset;
+window.addEventListener('hashchange',navigate);
+window.addEventListener('resize',()=>{
+  for(const canvas of byId('charts').querySelectorAll('canvas')) canvas.redraw();
+});
+navigate();
+</script>
+</body>
+</html>

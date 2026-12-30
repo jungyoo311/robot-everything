@@ -146,7 +146,7 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
 @media (max-width:620px) {
   main {padding:18px 12px}
   #cards {grid-template-columns:1fr;gap:11px}
-  .tools {width:100%;gap:7px}
+  .tools {width:100%;gap:7px;flex-wrap:wrap}
   #sections button {padding:6px 9px;font-size:13px}
   .search {padding:0 9px}
   .control {width:37px}

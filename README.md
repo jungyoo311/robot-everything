@@ -3,10 +3,13 @@
 ML과 로봇 학습의 개념을 애니메이션, 수식, 계산 예시로 정리하고 논문별로 실험 결과와 한계를 기록하는 한국어 공부 노트입니다.
 
 - [개념 목록](docs/index.html) · ML 68개, 로봇 기술 15개
+- [ML 실습](docs/lab/index.html) · 8개 실험과 [면접 문제 24개](docs/lab/index.html#interview)
 - [논문 목록](docs/notes/index.html) · [Diffusion Policy](docs/notes/diffusion-policy.html)
 - [논문 정리 템플릿](notes/paper-note-template.md)
 
 ## 노트 추가
+
+실습은 `site/lab-models.js`의 계산 함수와 입력 조건, `site/lab.js`의 그래프, `site/interview.js`의 문답을 사용합니다. 각 주제는 URL의 해시로 열 수 있습니다. 실습과 면접 연습은 브라우저에서 실행되고 답변은 해당 브라우저에 저장됩니다. 예제 수치와 시뮬레이션은 실제 장비의 벤치마크와 구분합니다.
 
 개념은 `site/catalog.js`에 등록하고 `site/lessons.json`에 수식과 해설, `site/diagrams.js`에 그림을 추가합니다. 논문은 `notes/`에 HTML 파일을 추가하면 첫 번째 `h1`과 `h2`가 논문 목록의 제목과 질문으로 쓰입니다.
 
@@ -22,5 +25,6 @@ GitHub Pages는 `main` 브랜치의 `docs/`를 게시합니다. 수정한 원본
 ## 출처
 
 - [ML Visualized](https://mlvisualized.com/chapters/introduction)의 목차와 [Martin의 로봇 학습 가이드](https://x.com/0x_meden/article/2134994080765518125)를 참고했습니다.
+- MSE와 이진 교차 엔트로피의 배경은 [Gavin Hung의 Machine Learning Visualized](https://github.com/gavinkhung/machine-learning-visualized/blob/main/book/main.pdf) 4~5쪽과 21쪽을 참고했습니다. 실습은 독립적인 JavaScript 구현입니다.
 - 추가 애니메이션은 [Concept Canvas](https://github.com/Liu-524/concept-canvas/tree/910c987902820c6ab281f25745eaa6b707ad7599)와 [Embodied AI Visuals](https://github.com/arpitg1304/embodied-ai-visuals/tree/35efeefcbfb7f04e7640cdbfa272d0ad577d0118)를 사용합니다. 각 프로젝트의 MIT 라이선스는 `docs/`의 해당 폴더에 있습니다.
 - Geist 글꼴의 OFL 고지는 [여기](docs/Robot_Learning_Paper_Notebooks/assets/licenses/OFL-Geist.txt)에 있습니다.

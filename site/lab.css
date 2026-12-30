@@ -1,0 +1,74 @@
+.lab {max-width:1180px}
+.lab header nav {gap:20px}
+.lab header a,.lab .links a,.lab #next {font-weight:750;font-size:14px;color:#30353c}
+#modules {display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 30px}
+#modules a {padding:7px 11px;border:1px solid #b9bbb9;border-radius:7px;background:#fff;text-decoration:none;font-size:14px;font-weight:720;color:var(--ink)}
+#modules a[aria-current] {background:var(--ink);color:#fff;border-color:var(--ink)}
+#modules a:hover {border-color:var(--ink)}
+.lab .intro {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.lab h2 {font-size:clamp(23px,3vw,30px);letter-spacing:-.04em}
+.lab .intro p {color:#50545c;margin-top:6px;line-height:1.65}
+.lab select,.lab #reset,.lab #next {background:white;border:1px solid #b8babc;line-height:1.4;border-radius:7px;padding:8px 12px;font-size:14px;font-weight:650;white-space:nowrap}
+.workspace {display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+#controls,.visual,.explain,.question {background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+#controls {position:sticky;top:18px;padding:16px 18px}
+#controls label {display:block;font-weight:690;font-size:14px}
+#controls label+label {margin-top:21px}
+#controls output {float:right;color:#2348ae;font-variant-numeric:tabular-nums;font-weight:750}
+#controls input {display:block;width:100%;margin:9px 0 0;accent-color:#315fd4;cursor:pointer}
+#controls select {display:block;width:100%;margin-top:8px}
+#metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
+#metrics div {border:1px solid #c9cbd0;border-radius:9px;background:#fff;padding:10px 12px}
+#metrics span {display:block;font-size:13px;font-weight:650;color:#50565f}
+#metrics strong {font-size:19px;letter-spacing:-.035em;line-height:1.45;font-variant-numeric:tabular-nums;display:block;overflow-wrap:anywhere}
+#charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.visual:first-child:nth-last-child(3),.visual.wide {grid-column:1/-1}
+.lab h3 {font-size:15px;font-weight:780;line-height:1.5;padding:10px 14px;background:#e1e9fc;border-bottom:1px solid var(--line);margin:0}
+.visual:nth-child(2) h3 {background:#fce5da}
+.visual:nth-child(3) h3 {background:#e0f3e7}
+.visual canvas {width:100%;height:225px;display:block}
+.visual .body {padding:14px;overflow-x:auto}
+.bars {display:grid;gap:7px;align-items:center;font-size:13px;font-weight:650;grid-template-columns:max-content 1fr max-content}
+.track {position:relative;height:16px;background:#f0f1f3;border-radius:3px}
+.track span {position:absolute;top:0;bottom:0;border-radius:3px}
+.lab table {width:100%;border-spacing:0;text-align:center;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab td,.lab th {padding:8px;border-bottom:1px solid #e4e6ea}
+.lab th {color:#454951}
+.matrix td {font-size:19px;font-weight:750}
+.matrix .ok {color:#106e43;background:#e8f7ee}
+.matrix .err {background:#fff1e9;color:#b33d13}
+.timeline {display:grid;gap:3px;align-items:center;font-size:12px;text-align:center}
+.timeline span {padding:4px 1px;background:#f0f1f4;border-radius:3px}
+.timeline .P {color:white;background:#c44816}
+.timeline .D {color:white;background:#315fd4}
+.explain {margin-top:12px;padding:16px 19px;line-height:1.75}
+.explain .formula {margin:0 0 11px;background:#f2f4fa;font-size:15px}
+.links {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+#practice {color:#244ebf}
+#questions {display:grid;gap:12px}
+.question h3 {background:#fce5da}
+.question:nth-child(2) h3 {background:#e1e9fc}
+.question:nth-child(3) h3 {background:#e0f3e7}
+.question .body {padding:16px 20px}
+.question p {line-height:1.7;font-size:16px;font-weight:650}
+.question textarea {margin:12px 0;min-height:88px}
+.question summary {font-weight:710;cursor:pointer;color:#244ebf}
+.question details p {font-weight:450;font-size:15px;margin-top:8px}
+@media(max-width:940px){
+  .workspace {grid-template-columns:1fr}
+  #controls {position:static;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  #controls label+label {margin-top:0}
+}
+@media(max-width:680px){
+  .lab .intro {flex-wrap:wrap;gap:10px}
+  .lab header nav {gap:12px}
+  #modules {margin:16px 0 22px;gap:6px}
+  #modules a {font-size:12px;padding:6px 8px}
+  #charts {grid-template-columns:1fr}
+  #controls {grid-template-columns:1fr}
+  .lab .intro p {font-size:14px}
+  #metrics strong {font-size:17px}
+  .visual canvas {height:200px}
+  .question .body {padding:14px}
+  .explain {padding:13px}
+}

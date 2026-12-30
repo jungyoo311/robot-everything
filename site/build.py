@@ -144,3 +144,17 @@ for paper in sorted((root / "notes").glob("*.html")):
 note_styles = (site / "style.css").read_text().replace("url('Robot_Learning", "url('../Robot_Learning")
 index = (site / "papers.html").read_text().replace("/* styles */", note_styles)
 (notes / "index.html").write_text(index.replace("<!-- entries -->", "\n".join(entries)))
+
+lab = docs / "lab"
+lab.mkdir(exist_ok=True)
+models = (site / "lab-models.js").read_text()
+modules = json.loads(subprocess.check_output(
+    ["node", "-"], input=(models + "\nconsole.log(JSON.stringify(labs))").encode()
+))
+links = [f'<a href="#{item["id"]}">{escape(item["name"])}</a>' for item in modules]
+links.append('<a href="#interview">Mock Interview</a>')
+lab_page = (site / "lab.html").read_text()
+lab_page = lab_page.replace("/* styles */", note_styles + "\n" + (site / "lab.css").read_text())
+lab_page = lab_page.replace("<!-- modules -->", "\n".join(links))
+lab_page = lab_page.replace("/* scripts */", "\n".join([models, (site / "interview.js").read_text(), (site / "lab.js").read_text()]))
+(lab / "index.html").write_text(lab_page)
