@@ -4,7 +4,7 @@ ML과 로봇 학습의 개념을 애니메이션, 수식, 계산 예시로 정�
 
 - [개념 목록](docs/index.html) · ML 68개, 로봇 기술 15개
 - [ML 실습](docs/lab/index.html) · 8개 실험과 [면접 문제 24개](docs/lab/index.html#interview)
-- [논문 목록](docs/notes/index.html) · [Diffusion Policy](docs/notes/diffusion-policy.html)
+- [강의별 논문 노트](docs/notes/index.html) · 2026년 9월 8일~12월 3일, 20개 강의 자료와 논문 94편 · [Diffusion Policy](docs/notes/diffusion-policy.html)
 - [논문 정리 템플릿](notes/paper-note-template.md)
 
 ## 노트 추가
@@ -12,6 +12,8 @@ ML과 로봇 학습의 개념을 애니메이션, 수식, 계산 예시로 정�
 실습은 `site/lab-models.js`의 계산 함수와 입력 조건, `site/lab.js`의 그래프, `site/interview.js`의 문답을 사용합니다. 각 주제는 URL의 해시로 열 수 있습니다. 실습과 면접 연습은 브라우저에서 실행되고 답변은 해당 브라우저에 저장됩니다. 예제 수치와 시뮬레이션은 실제 장비의 벤치마크와 구분합니다.
 
 개념은 `site/catalog.js`에 등록하고 `site/lessons.json`에 수식과 해설, `site/diagrams.js`에 그림을 추가합니다. 논문은 `notes/`에 HTML 파일을 추가하면 첫 번째 `h1`과 `h2`가 논문 목록의 제목과 질문으로 쓰입니다.
+
+강의별 논문은 `notes/lectures.json`에 날짜와 주제로 묶어 기록합니다. 한 카드에는 논문 식별자, 제목, arXiv 번호 또는 원문 URL, 강의 슬라이드 번호, 접근법 다이어그램, 요약, 접근법, 핵심 설계, 실험 결과, 한계가 들어갑니다. 다이어그램은 2~4단계를 ` → `로 연결합니다. 슬라이드 번호는 원본 PPTX의 첫 장부터 셉니다.
 
 사이트를 다시 만들 때는 Node.js, Python 3, Pillow, DejaVu Sans 글꼴이 필요합니다.
 

@@ -2670,7 +2670,19 @@ function show(topic) {
       extra.scrollIntoView({block:'nearest'});
     };
   }
-  find('paper').hidden = topic.id !== 'policy';
+  const paperLinks = {
+    policy: 'diffusion-policy.html',
+    bc: 'index.html#day-09-15',
+    act: 'index.html#act',
+    teleop: 'index.html#bidex',
+    ppo: 'index.html#dppo',
+    sim: 'index.html#day-09-29',
+    world: 'index.html#day-10-06',
+    mpc: 'index.html#tdmpc2'
+  };
+  const paper = find('paper');
+  paper.hidden = !paperLinks[topic.id];
+  if (!paper.hidden) paper.href = 'notes/' + paperLinks[topic.id];
   const select = find('variant');
   select.replaceChildren();
   for (const name of variants[topic.id] || []) select.add(new Option(name));

@@ -7,12 +7,21 @@
   <style>/* styles */</style>
 </head>
 <body>
-  <main class="paperList">
+  <main class="lectureList">
     <header>
       <h1>논문 <mark>노트</mark></h1>
-      <nav><a href="../index.html">개념 목록</a><a href="../lab/index.html">실습</a></nav>
+      <nav><a href="../index.html">개념 목록</a><a href="../lab/index.html">실습</a><a href="diffusion-policy.html">Diffusion Policy</a></nav>
     </header>
-    <!-- entries -->
+    <div class="lectureTools">
+      <label hidden>논문 검색 <input id="query" type="search" placeholder="DINO, 촉각, 정책…"></label>
+      <label hidden>강의 날짜 <select id="day"><option value="">전체 날짜</option><!-- dates --></select></label>
+    </div>
+    <nav class="dateIndex" aria-label="강의 목록"><!-- dates-nav --></nav>
+    <p id="noResults" hidden>일치하는 논문이 없습니다.</p>
+    <!-- lectures -->
+    <footer><a href="paper-note-template.md">논문 노트 템플릿</a></footer>
+    <section class="paperList"><!-- entries --></section>
   </main>
+  <script>/* scripts */</script>
 </body>
 </html>

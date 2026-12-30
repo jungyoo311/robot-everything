@@ -9,6 +9,7 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 from shutil import copy2
+from lectures import build_lectures
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -142,8 +143,7 @@ for paper in sorted((root / "notes").glob("*.html")):
     entries.append(f'<article><h2><a href="{escape(paper.name)}">{title}</a></h2><p>{question}</p></article>')
     copy2(paper, notes)
 note_styles = (site / "style.css").read_text().replace("url('Robot_Learning", "url('../Robot_Learning")
-index = (site / "papers.html").read_text().replace("/* styles */", note_styles)
-(notes / "index.html").write_text(index.replace("<!-- entries -->", "\n".join(entries)))
+build_lectures(root, notes, note_styles, entries)
 
 lab = docs / "lab"
 lab.mkdir(exist_ok=True)
