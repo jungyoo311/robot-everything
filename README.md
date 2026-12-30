@@ -1,0 +1,26 @@
+# Robot Everything
+
+ML과 로봇 학습의 개념을 애니메이션, 수식, 계산 예시로 정리하고 논문별로 실험 결과와 한계를 기록하는 한국어 공부 노트입니다.
+
+- [개념 목록](docs/index.html) · ML 68개, 로봇 기술 15개
+- [논문 목록](docs/notes/index.html) · [Diffusion Policy](docs/notes/diffusion-policy.html)
+- [논문 정리 템플릿](notes/paper-note-template.md)
+
+## 노트 추가
+
+개념은 `site/catalog.js`에 등록하고 `site/lessons.json`에 수식과 해설, `site/diagrams.js`에 그림을 추가합니다. 논문은 `notes/`에 HTML 파일을 추가하면 첫 번째 `h1`과 `h2`가 논문 목록의 제목과 질문으로 쓰입니다.
+
+사이트를 다시 만들 때는 Node.js, Python 3, Pillow, DejaVu Sans 글꼴이 필요합니다.
+
+```bash
+python3 site/build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+GitHub Pages는 `main` 브랜치의 `docs/`를 게시합니다. 수정한 원본과 생성된 `docs/`를 함께 커밋하고 푸시하면 됩니다. 개인 메모와 즐겨찾기는 브라우저에 저장됩니다.
+
+## 출처
+
+- [ML Visualized](https://mlvisualized.com/chapters/introduction)의 목차와 [Martin의 로봇 학습 가이드](https://x.com/0x_meden/article/2134994080765518125)를 참고했습니다.
+- 추가 애니메이션은 [Concept Canvas](https://github.com/Liu-524/concept-canvas/tree/910c987902820c6ab281f25745eaa6b707ad7599)와 [Embodied AI Visuals](https://github.com/arpitg1304/embodied-ai-visuals/tree/35efeefcbfb7f04e7640cdbfa272d0ad577d0118)를 사용합니다. 각 프로젝트의 MIT 라이선스는 `docs/`의 해당 폴더에 있습니다.
+- Geist 글꼴의 OFL 고지는 [여기](docs/Robot_Learning_Paper_Notebooks/assets/licenses/OFL-Geist.txt)에 있습니다.

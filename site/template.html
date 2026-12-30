@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko" data-autowire-off>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Everything · 개념과 논문 노트</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="heading">Machine <mark>Learning</mark></h1>
+      <div class="tools">
+        <nav aria-label="노트 종류" id="sections" hidden>
+          <button data-section="ml" aria-pressed="true">ML</button>
+          <button data-section="robot" aria-pressed="false">로봇</button>
+          <button data-section="saved" aria-pressed="false">저장함</button>
+        </nav>
+        <a class="papers" href="notes/">논문</a>
+        <label class="search" hidden>
+          <span class="magnify" aria-hidden="true"></span>
+          <input id="search" type="search" placeholder="개념 검색" aria-label="개념 검색">
+        </label>
+        <button id="motion" class="control" aria-label="애니메이션 일시정지" title="애니메이션 일시정지" hidden><span class="pause"></span></button>
+      </div>
+    </header>
+    <nav id="filters" aria-label="챕터"><!-- filters --></nav>
+    <section id="cards" aria-label="개념 목록"><!-- cards --></section>
+    <p id="empty" hidden>일치하는 개념이 없습니다.</p>
+    <footer>
+      <a href="notes/">논문 노트</a>
+      <a href="notes/paper-note-template.md">노트 템플릿</a>
+      <a href="https://mlvisualized.com/chapters/introduction">ML Visualized</a>
+      <a href="concept-canvas/LICENSE">Concept Canvas 라이선스</a>
+      <a href="embodied-ai-visuals/LICENSE">Embodied AI Visuals 라이선스</a>
+    </footer>
+  </main>
+  <dialog id="reader" aria-labelledby="topicTitle">
+    <div class="readerHead">
+      <h2 id="topicTitle"></h2>
+      <button id="save" aria-pressed="false">저장</button>
+      <button id="close" aria-label="닫기">×</button>
+    </div>
+    <div class="content">
+      <canvas id="scene" role="img"></canvas>
+      <div class="controls">
+        <button id="play">일시정지</button>
+        <button id="replay">처음부터</button>
+        <select id="variant" aria-label="비교 조건" hidden></select>
+        <button id="gif">GIF 저장</button>
+      </div>
+      <p id="summary"></p>
+      <div class="reading" id="lesson"></div>
+      <div class="related">
+        <a id="reference" target="_blank" rel="noopener">참고 챕터 ↗</a>
+        <a id="demo" target="_blank" rel="noopener">추가 애니메이션 ↗</a>
+        <a id="paper" href="notes/diffusion-policy.html">논문 노트 ↗</a>
+      </div>
+      <div id="extra" hidden></div>
+      <label class="note">내 메모 <span id="status" role="status"></span>
+        <textarea id="note" rows="3" placeholder="이 개념을 내 말로 정리해 보세요."></textarea>
+      </label>
+    </div>
+  </dialog>
+  <script>/* scripts */</script>
+</body>
+</html>

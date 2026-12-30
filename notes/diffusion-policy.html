@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion Policy · 로봇 학습 노트</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#faf9f5;color:#20282b;font:16px/1.75 system-ui,sans-serif;word-break:keep-all}
+  main {max-width:810px;margin:auto;padding:clamp(20px,5vw,55px) 22px 64px}
+  header, .controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+  header, figcaption, small {font-size:14px;color:#505c61}
+  a {color:#006a61;text-underline-offset:4px}
+  h1 {font-size:clamp(32px,7vw,54px);letter-spacing:-.05em;line-height:1.1;margin:22px 0 12px}
+  h2 {font-size:21px;letter-spacing:-.03em;margin:32px 0 4px}
+  p {margin:8px 0 16px}
+  figure {margin:28px 0;background:white;border:1px solid #d8dedb;border-radius:16px;padding:clamp(12px,3vw,24px)}
+  canvas {width:100%;display:block;aspect-ratio:2.6}
+  .controls {padding:14px 0;border-top:1px solid #e0e5e4;font-size:14px}
+  label {display:flex;align-items:center;gap:10px;flex:1 1 225px}
+  input {min-width:80px;flex:1;accent-color:#007467}
+  button {font:inherit;border:1px solid #bac8c5;background:white;border-radius:8px;padding:6px 14px;cursor:pointer;color:inherit}
+  #play {background:#16463f;color:white}
+  output {font-weight:bold;min-width:3em}
+  .legend {font-size:14px;display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0}
+  .legend span::before {content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--swatch);margin-right:6px}
+  .note {border-left:3px solid #da7745;padding-left:14px}
+</style>
+<main>
+  <header><a href="./">← 논문 목록</a><a href="https://arxiv.org/html/2303.04137v5">논문 원문 · arXiv v5 ↗</a></header>
+  <h1>Diffusion Policy</h1>
+  <small>Chi et al. · Visuomotor Policy Learning via Action Diffusion</small>
+  <h2>로봇이 16단계를 예측하고 8단계만 실행하는 이유</h2>
+  <p>로봇은 최근 관측을 바탕으로 노이즈에서 한 묶음의 행동을 생성한다. 앞부분만 실행한 뒤 다시 관측하면, 물체가 움직여도 다음 계획에 반영할 수 있다. <a href="https://arxiv.org/html/2303.04137v5#S2.SS3">§2.3</a></p>
+  <figure>
+    <strong>Lift 실험의 행동 계획</strong>
+    <div class="legend">
+      <span style="--swatch:#007467">실행한 행동</span>
+      <span style="--swatch:#b9e5dc">실행 예정</span>
+      <span style="--swatch:#e4e8eb">다음 관측 후 다시 계획</span>
+    </div>
+    <canvas id="scene" role="img" aria-label="16개의 예측 행동 중 앞부분만 실행한 뒤 새 관측으로 다시 계획하는 과정"></canvas>
+    <div class="controls">
+      <label>실행 길이 <input type="range" id="length" min="1" max="16" value="8"><output id="value" for="length">8단계</output></label>
+      <button id="play">일시정지</button><button id="reset">처음부터</button>
+    </div>
+    <figcaption>각 칸은 행동 한 단계다. 실행 길이를 바꾸면 다음 관측의 시점이 달라진다. Lift의 기본값은 관측 2, 예측 16, 실행 8이다. 설명을 위해 실행 시간을 7초로 고정한 예시다. <a href="https://arxiv.org/html/2303.04137v5#A1.SS4">부록 A.4 · 표 7</a></figcaption>
+  </figure>
+  <h2>실험에서 확인한 점</h2>
+  <p>실행 길이가 길어지면 동작의 일관성을 유지하기 쉽지만 환경 변화에 늦게 반응한다. 저자들이 시험한 대부분의 과제에서는 8단계가 가장 좋은 성능을 냈다. <a href="https://arxiv.org/html/2303.04137v5#S5.SS3">§5.3 · 그림 5</a></p>
+  <p>시뮬레이션에서 과제별 최고 기준 모델과 최고 Diffusion Policy 변형의 성능을 비교했을 때 평균 상대 개선율은 46.9%였다. <a href="https://arxiv.org/html/2303.04137v5#A2.SS2">부록 B.2 · 계산식</a></p>
+  <h2>한계와 다음 질문</h2>
+  <p>시연이 부족하면 성능이 떨어지고, LSTM-GMM보다 추론이 느려 빠른 제어가 필요한 과제에서 제약이 생긴다. <a href="https://arxiv.org/html/2303.04137v5#S9">§9</a></p>
+  <p class="note"><strong>내 질문</strong> 추론 시간이 줄어들면 실행 길이를 8에서 4로 줄여도 동작의 일관성을 유지할 수 있을까?</p>
+</main>
+<script>
+  const canvas = document.querySelector('#scene');
+  const ctx = canvas.getContext('2d');
+  const horizonInput = document.querySelector('#length');
+  const value = document.querySelector('#value');
+  const play = document.querySelector('#play');
+  const state = {horizon: 8};
+
+  // 독립적인 장면 함수. t는 초 단위이며 12초마다 한 주기를 반복한다.
+  function draw(c, W, H, t, s) {
+    const phase = t % 12;
+    const count = s.horizon;
+    const done = Math.min(count, Math.floor(Math.max(0, phase - 2) * count / 7));
+    const step = W / 16;
+    const y = H * .39;
+    const size = Math.min(16, W / 24);
+    c.clearRect(0, 0, W, H);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = 'bold ' + size + 'px system-ui';
+    c.fillStyle = '#16463f';
+    c.fillText(phase < 2 ? '관측 2개로 행동 16단계 예측' :
+      phase < 9 ? '행동 실행 중  ·  ' + done + ' / ' + count :
+      '새 관측으로 다음 16단계 예측', W / 2, H * .17);
+    for (let i = 0; i < 16; i++) {
+      c.fillStyle = i < done ? '#007467' : i < count ? '#b9e5dc' : '#e4e8eb';
+      c.beginPath();
+      c.roundRect(i * step + 1, y, step - 2, step * 1.1, 4);
+      c.fill();
+      c.fillStyle = i < done ? '#fff' : '#213d39';
+      c.font = Math.min(step * .52, 14) + 'px system-ui';
+      c.fillText(i + 1, (i + .5) * step, y + step * .55);
+    }
+    const boundary = Math.min(W - 1, count * step);
+    c.fillStyle = '#bf5521';
+    c.fillRect(boundary - 1, y - 7, 2, step * 1.1 + 14);
+    c.font = 'bold ' + size + 'px system-ui';
+    c.fillText(count + '단계 실행 후 재계획', W / 2, H * .76);
+  }
+
+  let elapsed = 0;
+  let last = performance.now();
+  let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let frame;
+  function render(now) {
+    if (running) elapsed += (now - last) / 1000;
+    last = now;
+    draw(ctx, canvas.clientWidth, canvas.clientHeight, elapsed, state);
+    if (running) frame = requestAnimationFrame(render);
+  }
+  function update() {
+    cancelAnimationFrame(frame);
+    play.textContent = running ? '일시정지' : '재생';
+    last = performance.now();
+    render(last);
+  }
+  function resize() {
+    const scale = devicePixelRatio;
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(canvas.clientHeight * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    update();
+  }
+  play.onclick = () => {running = !running; update();};
+  document.querySelector('#reset').onclick = () => {elapsed = 0; update();};
+  horizonInput.oninput = () => {
+    state.horizon = Number(horizonInput.value);
+    value.textContent = horizonInput.value + '단계';
+    elapsed = 0;
+    update();
+  };
+  new ResizeObserver(resize).observe(canvas);
+</script>
+</html>

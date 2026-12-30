@@ -1,0 +1,146 @@
+"""Build the offline page with a still frame for each interactive diagram."""
+import base64
+import io
+import json
+import math
+import re
+import subprocess
+from functools import lru_cache
+from html import escape
+from pathlib import Path
+from shutil import copy2
+
+from PIL import Image, ImageDraw, ImageFont
+
+site = Path(__file__).resolve().parent
+root = site.parent
+docs = root / "docs"
+scripts = [site / (name + ".js") for name in ("catalog", "diagrams", "gif", "app")]
+source = "\n".join(path.read_text() for path in scripts)
+
+# Capture the drawing commands from the same functions used in the browser.
+capture = """
+const frames = topics.map(topic => {
+  const ops = [];
+  const canvas = new Proxy({}, {
+    get: (_, key) => (...args) => ops.push([key, ...args]),
+    set: (_, key, value) => { ops.push([key, value]); return true; }
+  });
+  drawTopic(canvas, topic.id, 3.2);
+  return {topic, ops, colors: palette[colorGroup(topic)]};
+});
+console.log(JSON.stringify(frames));
+"""
+js = "\n".join(path.read_text() for path in scripts[:2])
+frames = json.loads(subprocess.check_output(["node", "-"], input=(js + capture).encode()))
+lessons = json.loads((site / "lessons.json").read_text())
+if set(lessons) != {frame["topic"]["id"] for frame in frames}:
+    raise ValueError("Each card must have a matching lesson.")
+
+
+@lru_cache
+def font(size):
+    return ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+
+
+def poster(ops):
+    image = Image.new("RGB", (720, 288), "white")
+    draw = ImageDraw.Draw(image)
+    state = {}
+    points = []
+    for name, *args in ops:
+        if name in ("fillStyle", "strokeStyle", "lineWidth", "font", "textAlign"):
+            state[name] = args[0]
+        elif name == "beginPath":
+            points = []
+        elif name in ("moveTo", "lineTo"):
+            points.append(tuple(v * 2 for v in args))
+        elif name in ("arc", "ellipse"):
+            x, y, radius = args[:3]
+            height, angle = args[3:5] if name == "ellipse" else (radius, 0)
+            points = []
+            for i in range(65):
+                a, b = radius * math.cos(i * math.pi / 32), height * math.sin(i * math.pi / 32)
+                points.append((2 * (x + a * math.cos(angle) - b * math.sin(angle)),
+                               2 * (y + a * math.sin(angle) + b * math.cos(angle))))
+        elif name == "roundRect":
+            x, y, w, h, r = args
+            points = [(2*x, 2*y), (2*(x+w), 2*y), (2*(x+w), 2*(y+h)), (2*x, 2*(y+h)), (2*x, 2*y)]
+        elif name == "stroke" and len(points) > 1:
+            draw.line(points, state["strokeStyle"], round(2 * state["lineWidth"]))
+        elif name == "fill" and len(points) > 2:
+            color = state["fillStyle"]
+            if len(color) == 9:
+                alpha = int(color[7:], 16) / 255
+                if alpha == 0:
+                    continue
+                color = tuple(round(255 + alpha * (int(color[i:i+2], 16) - 255)) for i in (1, 3, 5))
+            draw.polygon(points, color)
+        elif name == "fillText":
+            label, x, y = args
+            size = float(state["font"].split("px")[0].split()[-1])
+            anchor = "lm" if state["textAlign"] == "left" else "mm"
+            draw.text((2*x, 2*y), str(label), fill=state["fillStyle"], font=font(round(2*size)), anchor=anchor)
+        elif name == "fillRect":
+            x, y, w, h = args
+            draw.rectangle((2*x, 2*y, 2*(x+w), 2*(y+h)), fill=state["fillStyle"])
+    output = io.BytesIO()
+    image.save(output, "PNG", optimize=True)
+    return base64.b64encode(output.getvalue()).decode("ascii")
+
+
+def reading(topic):
+    formula, meaning, example, takeaway = lessons[topic["id"]]
+    if not all((formula, meaning, example, takeaway)):
+        raise ValueError(topic["id"])
+    equation = re.sub(r"_\{([^}]+)\}", r"<sub>\1</sub>", escape(formula))
+    equation = re.sub(r"\^\{([^}]+)\}", r"<sup>\1</sup>", equation)
+    if re.search(r"[_^]\{", equation):
+        raise ValueError(f"Invalid formula for {topic['id']}")
+    return f"""<p>{escape(topic['explanation'])}</p>
+    <h3>수식 읽기</h3>
+    <div class="formula">{equation}</div>
+    <p>{escape(meaning)}</p>
+    <h3>계산 예시</h3>
+    <p>{escape(example)}</p>
+    <h3>그림에서 볼 점</h3>
+    <p>{escape(takeaway)}</p>"""
+
+
+def card(index, frame):
+    topic = frame["topic"]
+    accent, tint = frame["colors"]
+    return f"""<details class="card" id="topic-{topic['id']}" data-index="{index}" style="--accent:{accent};--tint:{tint}">
+  <summary>
+    <span class="cardHead"><span class="cardTitle">{escape(topic['title'])}</span><span class="badge">{escape(topic['label'])}</span></span>
+    <span class="picture"><img width="720" height="288" alt="" src="data:image/png;base64,{poster(frame['ops'])}"><canvas aria-hidden="true"></canvas></span>
+    <span class="caption">{escape(topic['summary'])}</span>
+  </summary>
+  <div class="reading">{reading(topic)}<a href="{topic['source']}">참고 자료 ↗</a></div>
+</details>"""
+
+
+filters = {}
+for frame in frames:
+    topic = frame["topic"]
+    filters.setdefault(topic["category"], f'<a href="#topic-{topic["id"]}">{topic["category"]}</a>')
+page = (site / "template.html").read_text()
+page = page.replace("/* styles */", (site / "style.css").read_text())
+page = page.replace("<!-- filters -->", "\n".join(filters.values()))
+page = page.replace("<!-- cards -->", "\n".join(card(i, f) for i, f in enumerate(frames)))
+page = page.replace("/* scripts */", source)
+(docs / "index.html").write_text(page)
+
+notes = docs / "notes"
+notes.mkdir(exist_ok=True)
+copy2(root / "notes/paper-note-template.md", notes)
+entries = []
+for paper in sorted((root / "notes").glob("*.html")):
+    content = paper.read_text()
+    title = re.search(r"<h1>(.*?)</h1>", content).group(1)
+    question = re.search(r"<h2>(.*?)</h2>", content).group(1)
+    entries.append(f'<article><h2><a href="{escape(paper.name)}">{title}</a></h2><p>{question}</p></article>')
+    copy2(paper, notes)
+note_styles = (site / "style.css").read_text().replace("url('Robot_Learning", "url('../Robot_Learning")
+index = (site / "papers.html").read_text().replace("/* styles */", note_styles)
+(notes / "index.html").write_text(index.replace("<!-- entries -->", "\n".join(entries)))
