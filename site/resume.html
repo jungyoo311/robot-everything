@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Franka · 레쥬메 · Robot Everything</title>
+  <style>
+    /* styles */
+    main {max-width:1000px;line-height:1.75}
+    nav {flex-wrap:wrap;gap:16px}
+    nav a {color:var(--ink);font-size:14px;font-weight:700}
+    a {text-underline-offset:4px}
+    article {margin-top:30px}
+    h2 {font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.25}
+    h3 {font-size:21px;letter-spacing:-.03em;margin:26px 0 6px}
+    p {margin:8px 0;font-size:16px}
+    figure {margin:24px 0;padding:clamp(12px,3vw,24px);background:white;border:1px solid var(--line);border-radius:12px}
+    .frames {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+    canvas {width:100%;display:block;background:#f6f5ef;border-radius:8px;margin:6px 0}
+    figcaption {color:#474b53;font-size:14px;margin-top:12px}
+    .actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:14px;font-weight:700}
+    .actions ol {display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:0;margin:0 0 6px;list-style:none}
+    .actions li {border-radius:5px;background:#e8e9ec;color:#4b505a;padding:6px 0}
+    .actions .run li {background:#514ab6;color:white}
+    .example {border-left:3px solid #d94b19;padding-left:14px;margin:18px 0}
+    @media(max-width:650px) {
+      .frames,.actions {grid-template-columns:1fr}
+      .frames div {max-width:330px;margin:auto;width:100%}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>레쥬메</h1>
+      <nav aria-label="사이트 메뉴">
+        <a href="../index.html">개념 목록</a>
+        <a href="../lab/index.html">실습</a>
+        <a href="../notes/index.html">논문</a>
+        <a href="#franka">Franka</a>
+      </nav>
+    </header>
+    <article id="franka">
+      <h2><mark>Franka</mark>에서 사용한 Diffusion Policy</h2>
+      <p>Franka Panda는 카메라로 현재 상황을 관측하고, 앞으로 <strong>16단계의 행동</strong>을 한 번에 예측했다. ROS 2로 <strong>앞 8단계만 실행</strong>한 뒤 다시 관측해 다음 행동을 계획했다. 이때 행동 묶음을 만드는 계산이 <strong>디노이징 16회</strong>다.</p>
+      <figure>
+        <div class="frames">
+          <div><strong>무작위 행동 후보</strong><canvas width="480" height="340" aria-label="무작위로 흩어진 그리퍼 위치 16개"></canvas></div>
+          <div><strong>디노이징 중간</strong><canvas width="480" height="340" aria-label="각 위치가 경로에 가까워지는 방향"></canvas></div>
+          <div><strong>예측한 행동 16단계</strong><canvas width="480" height="340" aria-label="컵에 접근하는 그리퍼의 연속된 위치 16개"></canvas></div>
+        </div>
+        <figcaption>컵에 접근하는 동작을 단순화한 예시다. 보라색 점은 시간순 그리퍼 위치, 주황색 화살표는 행동 후보가 바뀌는 방향이다. 초록색 원은 컵이다.</figcaption>
+      </figure>
+      <h3>U-Net은 어떻게 행동을 고치는가?</h3>
+      <p>iPhone으로 추적한 핸드헬드 그리퍼의 시연과 원격 조작한 Franka의 데이터를 함께 사용했다. 학습할 때는 시연에서 얻은 행동에 일부러 노이즈를 더한다. U-Net은 카메라 관측과 노이즈가 섞인 행동을 받아 어떤 노이즈가 더해졌는지 예측하는 법을 배운다.</p>
+      <p>실행할 때는 무작위 행동 묶음에서 시작한다. U-Net은 같은 카메라 관측을 바탕으로 매번 갱신된 행동 묶음의 노이즈를 예측한다. 이 예측을 이용해 16단계 전체를 조금씩 수정한다. 이 계산을 16회 반복하는 동안 로봇에는 새 행동 명령을 보내지 않는다.</p>
+      <h3>왜 앞 8단계만 실행했는가?</h3>
+      <div class="actions">
+        <div class="run">
+          <ol aria-label="실행하는 행동">
+            <li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li>
+          </ol>
+          실제 실행
+        </div>
+        <div>
+          <ol start="9" aria-label="실행하지 않는 행동">
+            <li>9</li><li>10</li><li>11</li><li>12</li><li>13</li><li>14</li><li>15</li><li>16</li>
+          </ol>
+          다음 관측으로 다시 계획
+        </div>
+      </div>
+      <p>그리퍼가 컵에 접근하는 동안 컵이 밀리면 처음 예측한 경로의 뒷부분은 어긋날 수 있다. 8단계 뒤에 새 관측을 받아 다시 계획하면 달라진 위치를 반영할 수 있다. 매번 새로운 노이즈에서 시작해 행동 묶음을 생성한다.</p>
+      <p class="example"><strong>실제 행동 32단계</strong>는 8단계씩 네 번 실행한 것이다. 각 묶음을 만들 때 디노이징을 16회씩 수행하므로 총 64회 계산한다.</p>
+      <a href="../notes/diffusion-policy.html">Diffusion Policy 논문 노트에서 실행 길이 바꿔 보기 ↗</a>
+    </article>
+  </main>
+  <script>
+    // Illustrative positions, independent of the robot's recorded trajectories.
+    const initial = [
+      [84, 90], [308, 236], [168, 52], [380, 168], [66, 198], [247, 145],
+      [116, 250], [192, 182], [310, 96], [238, 272], [390, 278], [130, 120],
+      [284, 42], [186, 224], [50, 142], [345, 192]
+    ]
+    const path = initial.map((_, index) => {
+      const t = index / 15
+      return [62 + 332 * t * t, 288 - 220 * (2 * t - t * t)]
+    })
+    document.querySelectorAll('canvas').forEach((canvas, stage) => {
+      const ctx = canvas.getContext('2d')
+      const fraction = [0, 0.65, 1][stage]
+      const points = initial.map(([x, y], i) => [
+        x + (path[i][0] - x) * fraction, y + (path[i][1] - y) * fraction
+      ])
+      ctx.strokeStyle = '#178453'
+      ctx.lineWidth = 6
+      ctx.beginPath()
+      ctx.arc(394, 68, 34, 0, Math.PI * 2)
+      ctx.stroke()
+      if (stage < 2) {
+        ctx.strokeStyle = '#d94b19'
+        ctx.lineWidth = 3
+        points.forEach(([x, y], i) => {
+          const dx = path[i][0] - x
+          const dy = path[i][1] - y
+          const length = Math.min(46, Math.hypot(dx, dy) * 0.45)
+          ctx.save()
+          ctx.translate(x, y)
+          ctx.rotate(Math.atan2(dy, dx))
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.lineTo(length, 0)
+          ctx.lineTo(length - 9, -6)
+          ctx.moveTo(length, 0)
+          ctx.lineTo(length - 9, 6)
+          ctx.stroke()
+          ctx.restore()
+        })
+      }
+      ctx.fillStyle = '#514ab6'
+      points.forEach(([x, y]) => {
+        ctx.beginPath()
+        ctx.arc(x, y, 8, 0, Math.PI * 2)
+        ctx.fill()
+      })
+    })
+  </script>
+</body>
+</html>

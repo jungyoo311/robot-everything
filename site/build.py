@@ -158,3 +158,8 @@ lab_page = lab_page.replace("/* styles */", note_styles + "\n" + (site / "lab.cs
 lab_page = lab_page.replace("<!-- modules -->", "\n".join(links))
 lab_page = lab_page.replace("/* scripts */", "\n".join([models, (site / "interview.js").read_text(), (site / "lab.js").read_text()]))
 (lab / "index.html").write_text(lab_page)
+
+resume = docs / "resume"
+resume.mkdir(exist_ok=True)
+resume_page = (site / "resume.html").read_text().replace("/* styles */", note_styles)
+(resume / "index.html").write_text(resume_page)
