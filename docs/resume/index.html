@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Franka · 레쥬메 · Robot Everything</title>
+  <title>Franka · SGLang · 레쥬메 · Robot Everything</title>
   <style>
     @font-face {
   font-family: Geist;
@@ -212,11 +212,35 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
     summary {font-weight:700;cursor:pointer}
     details ul {padding-left:20px;margin:10px 0}
     details li+li {margin-top:8px}
+    #sglang {border-top:1px solid #bcbdb8;padding-top:30px;margin-top:40px}
+    .project-nav {border-left:1px solid #bcbdb8;padding-left:16px}
+    .project-nav a {color:#514ab6}
+    .flow .model {background:#f3f2ff;border-color:#766bce}
+    .flow .model strong {color:#433b9c}
+    .layer-inputs {display:grid;gap:8px;flex:1.2}
+    .layer-inputs div {padding:10px 12px;border:1px solid #766bce;background:#f3f2ff;border-radius:9px;font-size:14px}
+    .layer-inputs div+div {border-color:#ea9c78;background:#fff6ee}
+    .layer-inputs strong {display:block;font-size:16px}
+    .flow .layer-inputs {border:0;background:none;padding:0}
+    .latency {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 10px;font-size:14px;font-weight:700}
+    .bar {display:flex;height:40px;color:white;text-align:center;line-height:40px}
+    .prefix {background:#185b98}
+    .denoise {background:#514ab6}
+    .other {background:#82878d}
+    .legend {display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+    .legend i {display:inline-block;width:12px;height:12px;margin-right:6px}
+    .comparison {width:100%;border-collapse:collapse;text-align:left;background:white;margin:12px 0;font-size:15px}
+    .comparison th,.comparison td {padding:10px 12px;border-bottom:1px solid #d7d9dc;vertical-align:top}
+    .comparison thead {background:#ecebe5}
+    .comparison th:first-child {width:20%}
     @media(max-width:650px) {
       .frames,.actions,.timing {grid-template-columns:1fr}
       .flow {flex-direction:column}
       .flow li+li::before {content:"↓";right:calc(50% - 12px);top:-13px}
       .actions .next ol {max-width:25%;margin:0 auto 6px}
+      .latency {gap:8px 6px;font-size:12px}
+      .comparison {font-size:13px}
+      .comparison th,.comparison td {padding:8px 6px}
       .frames div {max-width:330px;margin:auto;width:100%}
     }
   </style>
@@ -229,7 +253,7 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
         <a href="../index.html">개념 목록</a>
         <a href="../lab/index.html">실습</a>
         <a href="../notes/index.html">논문</a>
-        <a href="#franka">Franka</a>
+        <span class="project-nav"><a href="#franka">Franka</a> · <a href="#sglang">SGLang</a></span>
       </nav>
     </header>
     <article id="franka">
@@ -303,6 +327,80 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
         </ul>
       </details>
       <a href="../notes/diffusion-policy.html">Diffusion Policy 논문 노트에서 실행 길이 바꿔 보기 ↗</a>
+    </article>
+    <article id="sglang">
+      <h2><mark>SGLang</mark> · Pi0.5 온라인 INT8 추론</h2>
+      <p>Pi0.5의 선형 레이어 253개를 W8A8 INT8로 바꿔 RTX A6000에서 요청 지연 시간 중앙값을 <strong>107.7ms에서 89.8ms로 약 16.6% 줄였다.</strong> LIBERO-10 시뮬레이션에서는 BF16과 INT8 모두 <strong>1,500회 중 1,331회</strong> 성공했다.</p>
+      <p><a href="https://github.com/sgl-project/sglang/pull/53481">INT8 구현 PR #53481</a> · <a href="https://github.com/sgl-project/sglang/pull/54802">LIBERO 평가 PR #54802</a></p>
+      <h3>직접 구현한 INT8 레이어</h3>
+      <p>체크포인트를 불러온 뒤 지정한 선형 레이어를 교체하는 경로와 INT8 레이어를 구현했다. 가중치와 입력의 스케일을 실행 중에 계산해 별도 보정 데이터 없이 기존 BF16 체크포인트를 쓸 수 있다.</p>
+      <ol class="flow" aria-label="W8A8 선형 레이어의 계산 과정">
+        <li class="layer-inputs">
+          <div><strong>가중치 → INT8</strong>로드 직후 한 번, 출력 채널별로 스케일을 계산한다.</div>
+          <div><strong>입력 → INT8</strong>호출할 때마다 토큰별로 스케일을 계산한다.</div>
+        </li>
+        <li class="model"><strong>INT8 행렬 곱셈</strong>두 INT8 행렬을 곱하고 결과를 INT32로 누적한다.</li>
+        <li class="result"><strong>BF16 출력</strong>입력과 가중치의 스케일을 적용하고 편향을 더한다.</li>
+      </ol>
+      <p>입력 양자화와 행렬 곱셈에는 SGLang의 기존 커널을 사용했다. 곱셈을 담당하는 함수는 <code>sgl_kernel.int8_scaled_mm</code>이다.</p>
+      <h3>Pi0.5에서 바꾼 253개 선형 레이어</h3>
+      <p>보라색은 INT8을 적용한 부분이다. 이미지와 텍스트를 처리하는 앞부분(prefix)은 요청당 한 번 계산하고, 그 결과를 행동 생성에 재사용한다.</p>
+      <ol class="flow" aria-label="관측과 프리픽스 인코딩">
+        <li><strong>관측</strong>카메라 이미지, 언어 지시, 로봇 상태</li>
+        <li class="model"><strong>SigLIP · 108개</strong>이미지에서 시각 특징을 추출한다.</li>
+        <li class="model"><strong>Projector · 1개</strong>시각 특징의 차원을 맞춘다.</li>
+        <li class="model"><strong>PaliGemma · 72개</strong>이미지와 텍스트를 함께 처리해 문맥을 만든다.</li>
+      </ol>
+      <ol class="flow" aria-label="행동 생성 과정">
+        <li class="noise"><strong>무작위 초기값</strong>행동 50개 × 행동당 32개 값</li>
+        <li class="model"><strong>Action expert · 72개</strong>문맥을 바탕으로 행동 묶음의 변화 방향(velocity)을 예측하고 10회 갱신한다.</li>
+        <li class="result"><strong>행동 계획</strong>서버가 50개 행동을 한 묶음으로 반환한다.</li>
+      </ol>
+      <p>임베딩, 정규화, 행동·시간 출력 헤드는 BF16 또는 FP32로 유지했다. Action expert만 양자화했을 때는 성공률이 1.6%p 낮아져 네 영역을 함께 적용한 구성을 선택했다.</p>
+      <h3>어디서 17.9ms를 줄였나?</h3>
+      <p>RTX A6000 한 장에서 합성 입력으로 측정했다. 배치 크기 1, 카메라 3대, 행동 생성 10단계로 설정하고 실행당 300개 요청을 측정했다. 전체 감소분 중 <strong>12.8ms</strong>가 이미지와 텍스트를 처리하는 prefix에서 나왔다.</p>
+      <figure>
+        <div class="latency" role="img" aria-label="BF16은 prefix 48.4ms, 행동 생성 56.6ms, 기타 2.7ms로 총 107.7ms. INT8은 각각 35.6ms, 51.9ms, 2.3ms로 총 89.8ms.">
+          <span>BF16</span>
+          <div class="bar">
+            <span class="prefix" style="width:44.94%">48.4</span>
+            <span class="denoise" style="width:52.55%">56.6</span>
+            <span class="other" style="width:2.51%"></span>
+          </div>
+          <span>107.7 ms</span>
+          <span>INT8</span>
+          <div class="bar">
+            <span class="prefix" style="width:33.05%">35.6</span>
+            <span class="denoise" style="width:48.19%">51.9</span>
+            <span class="other" style="width:2.14%"></span>
+          </div>
+          <span>89.8 ms</span>
+        </div>
+        <div class="legend">
+          <span><i class="prefix"></i>Prefix 인코딩</span>
+          <span><i class="denoise"></i>행동 생성 10단계</span>
+          <span><i class="other"></i>기타</span>
+        </div>
+        <figcaption>단위는 ms. 요청 지연 시간은 세 번 실행한 P50의 중앙값이다. 구간별 수치는 프로파일링 결과이며 기타는 전체에서 두 구간을 뺀 값이다.</figcaption>
+      </figure>
+      <h3>LIBERO-10 · 실제로 과제를 끝냈는가?</h3>
+      <ol class="flow" aria-label="LIBERO 시뮬레이션 평가 과정">
+        <li class="model"><strong>SGLang 서버</strong>현재 관측으로 행동 50개를 예측한다.</li>
+        <li><strong>LIBERO 클라이언트</strong>앞 5개를 실행하고 새 카메라 영상으로 다음 계획을 요청한다.</li>
+        <li class="result"><strong>BF16과 INT8</strong>각각 1,331 / 1,500회 성공 · 88.7%</li>
+      </ol>
+      <p>세 시드에서 각각 500개 에피소드를 같은 초기 조건과 노이즈로 짝지어 비교했다. 성공률 차이는 0.0%p였고 95% 신뢰구간은 −1.6~+1.6%p였다. 총 성공 횟수가 같아도 개별 에피소드의 결과는 다를 수 있다.</p>
+      <h3><a href="#franka">Franka</a>와 비교</h3>
+      <table class="comparison">
+        <thead><tr><th scope="col">구분</th><th scope="col">Franka</th><th scope="col">SGLang · Pi0.5</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">행동 생성</th><td>U-Net + DDIM 16회</td><td>Flow matching으로 변화 방향을 예측해 10회 갱신</td></tr>
+          <tr><th scope="row">계획 실행</th><td>16개 중 시각이 지난 행동을 건너뛰고 보통 8개 전송</td><td>LIBERO에서 50개 중 앞 5개 실행</td></tr>
+          <tr><th scope="row">검증 환경</th><td>Franka Panda 실물</td><td>합성 입력 지연 측정 · LIBERO-10 시뮬레이션 성공률</td></tr>
+        </tbody>
+      </table>
+      <h3>면접에서 설명하기</h3>
+      <blockquote lang="en">I added online INT8 inference for Pi0.5 in SGLang. I replaced 253 linear layers after checkpoint loading and reused SGLang’s quantization and matrix multiplication kernels. On an RTX A6000, median request latency fell from 107.7 to 89.8 milliseconds, mostly in prefix encoding. In paired LIBERO-10 simulations, INT8 and BF16 each solved 1,331 of 1,500 episodes.</blockquote>
     </article>
   </main>
   <script>

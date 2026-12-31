@@ -7,6 +7,7 @@ ML과 로봇 학습의 개념을 애니메이션, 수식, 계산 예시로 정�
 - [강의별 논문 노트](docs/notes/index.html) · 2026년 9월 8일~12월 3일, 20개 강의 자료와 논문 94편 · [Diffusion Policy](docs/notes/diffusion-policy.html)
 - [논문 정리 템플릿](notes/paper-note-template.md)
 - [레쥬메 · Franka](docs/resume/index.html#franka) · 실물 로봇에서 Diffusion Policy로 행동을 예측하고 실행하는 과정
+- [레쥬메 · SGLang](docs/resume/index.html#sglang) · Pi0.5 온라인 INT8 추론과 LIBERO-10 평가
 
 ## 노트 추가
 
