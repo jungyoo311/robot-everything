@@ -103,7 +103,7 @@ function chooseSection(name) {
   find('heading').innerHTML = {ml:'Machine <mark>Learning</mark>', robot:'Robotics <mark>Techniques</mark>', saved:'저장한 <mark>개념</mark>'}[name];
   filterBar.replaceChildren();
   const rows = name==='ml' ? [['전체',-1], ...chapters.slice(0,7).map(([title],i)=>[title,i])] :
-    name==='robot' ? [['전체',-1],['모방·시연',0],['강화학습·시뮬레이션',1],['제어·지도',2]] : [];
+    name==='robot' ? [['전체',-1],['모방·시연',0],['강화학습·시뮬레이션',1],['로봇 시스템·제어',2]] : [];
   for (const [title,i] of rows) {
     const button = document.createElement('button');
     button.dataset.group = i;
@@ -175,7 +175,8 @@ function show(topic) {
   find('lesson').replaceChildren(...content.childNodes);
   find('scene').setAttribute('aria-label',topic.summary);
   find('reference').href = topic.source;
-  find('reference').textContent = topic.group === 7 ? '로봇 학습 가이드 ↗' : '참고 챕터 ↗';
+  find('reference').textContent = robotReferences[topic.id] ? '참고 자료 ↗' :
+    topic.group === 7 ? '로봇 학습 가이드 ↗' : '참고 챕터 ↗';
   const demo = find('demo');
   demo.hidden = !topic.demo;
   if (topic.demo) {
@@ -201,6 +202,7 @@ function show(topic) {
   }
   const paperLinks = {
     policy: 'diffusion-policy.html',
+    chunking: 'index.html#act',
     bc: 'index.html#day-09-15',
     act: 'index.html#act',
     teleop: 'index.html#bidex',
@@ -246,7 +248,7 @@ find('gif').onclick = async () => {
 };
 window.addEventListener('resize',refresh);
 document.fonts?.ready.then(refresh);
-chooseSection('ml');
+chooseSection(location.hash === '#robot' ? 'robot' : 'ml');
 sectionBar.hidden = false;
 search.parentElement.hidden = false;
 find('motion').hidden = false;

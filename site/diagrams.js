@@ -223,12 +223,17 @@ function drawTopic(c, id, time, option = 0) {
   }
   function trajectory(mode) {
     const pts=range(51).map(i=>[28+6*i,94-49*sin(pi*i/50)]);
-    if(mode==='bc') {
+    if(mode==='bc' || mode==='imitation') {
       path(pts,ink,2);
       const other=pts.map(([x,y],i)=>[x,y+46*(i/50)**2]);
       path(other,orange,2,[5,4]);
       dot(...other[step(51)],5,orange);
       text('demo',286,49);text('drift',291,126,orange);
+      if(mode==='imitation') {
+        const i=38;
+        arrow(...other[i],...pts[i],blue,2.4);
+        text('DAgger',210,88,blue);
+      }
     } else {
       box(163,47,27,50,pale,gray,2);
       const a=pts.map(([x,y],i)=>[x,72-46*sin(pi*i/50)]);
@@ -539,7 +544,7 @@ function drawTopic(c, id, time, option = 0) {
       tag('real',263,112,61,ink);arrow(263,94,263,66);
       path([[228,66],[228,105],[135,105]],gray,1.5,[4,3]);arrow(135,105,135,64,gray);
       text('feedback',180,122,gray,10);break;
-    case 'ddpm':case 'ddim':case 'policy': {
+    case 'ddpm':case 'ddim': {
       for(let i=0;i<3;i++){
         const x=63+i*117;
         const progress = i===1 ? u : i/2;
@@ -548,12 +553,12 @@ function drawTopic(c, id, time, option = 0) {
         box(x-42,23,84,84,i===1?'#f8f9fc':'white',i===2?orange:ink);
         for(let j=0;j<26;j++){
           const a=2*pi*j/26;
-          const endX=id==='policy'?32*cos(a/2):26*cos(a),endY=id==='policy'?25*sin(a):26*sin(a);
+          const endX=26*cos(a),endY=26*sin(a);
           const noiseX=32*sin(j*4.9+1)*cos(j*1.9), noiseY=34*cos(j*5.84);
           dot(x+lerp(noiseX,endX,f),65+lerp(noiseY,endY,f),2.5,i===2?orange:ink);
         }
         if(i<2) arrow(x+46,65,x+70,65,gray);
-        const labels=option?['data','add noise','noise']:['noise',id==='ddim'?'skip steps':'denoise',id==='policy'?'actions':'sample'];
+        const labels=option?['data','add noise','noise']:['noise',id==='ddim'?'skip steps':'denoise','sample'];
         text(labels[i],x,125,i===2?orange:gray,11);
       }break;
     }
@@ -595,12 +600,27 @@ function drawTopic(c, id, time, option = 0) {
         for(let j=0;j<n;j++) box(97+j*23,20+i*28,18,19,j<=step(n)?colors[i]:pale,null,3);
         if(n===1) text('1 pass',165,30+i*28,gray,11);
       });break;
-    case 'bc':trajectory(id);break;
+    case 'imitation':case 'bc':case 'policy':trajectory(id);break;
+    case 'chunking':
+      for(let row=0;row<3;row++) {
+        const y=26+33*row;
+        text('t+'+2*row,30,y+12,ink);
+        for(let i=0;i<4;i++) {
+          const x=64+35*(2*row+i);
+          box(x,y,31,24,i<2?orange:pale,null,3);
+          if(i<2 && step(6)===2*row+i) dot(x+15,y+12,5,'white');
+        }
+      }
+      text('execute 2 / predict 4',180,130,gray);break;
     case 'act':
-      tag('obs',39,67,52,ink);arrow(68,67,92,67);tag('ACT',134,67,74,orange,true);
-      arrow(173,67,199,67);
-      for(let i=0;i<6;i++) box(206+22*i,49,19,36,i<=step(6)?orange:pale,null,3);
-      text('aₜ … aₜ₊ₖ₋₁',268,106,gray);break;
+      for(let row=0;row<2;row++) {
+        text(row?'t+2':'t',30,38+row*36);
+        for(let i=0;i<4;i++) {
+          const x=65+40*(i+2*row);
+          box(x,23+36*row,34,29,2*row+i===2+step(2)?orange:pale,null,3);
+        }
+      }
+      text('weighted average',181,113,orange);break;
     case 'vla':
       tag('camera',51,42,74,ink);tag('“pick up”',51,99,82,ink);
       arrow(95,42,125,62);arrow(95,99,125,77);
@@ -649,11 +669,102 @@ function drawTopic(c, id, time, option = 0) {
       }
       tag('motor',293,58,73,green,true);path([[293,78],[293,119],[95,119],[95,75]],gray,1.5,[4,3]);
       dot(293-198*t,119,5,green);text('feedback',188,135,gray,10);break;
+    case 'dof':
+      for(let i=0;i<3;i++) {
+        const a=-pi/2+i*2*pi/3;
+        arrow(93,70,93+52*cos(a),70+52*sin(a),colors[i],2.5);
+        text('xyz'[i],93+64*cos(a),70+64*sin(a),colors[i]);
+        const points=range(32).map(j=>{
+          const angle=2*pi*j/32+2*pi*t;
+          return [256+44*cos(angle)*cos(a)-16*sin(angle)*sin(a),
+                  70+44*cos(angle)*sin(a)+16*sin(angle)*cos(a)];
+        });
+        path(points,colors[i],2);
+        arrow(...points[28],...points[31],colors[i],2);
+      }
+      text('roll · pitch · yaw',258,132,ink);break;
     case 'ik':{
-      const a=1.16+.35*sin(t*2*pi),b=.35+.3*cos(t*2*pi);
-      const [x,y]=arm(a,b,65,117,green);
-      text('×',x,y,orange,20);text('target (x,y)',248,30,orange);
-      line(x+8,y,221,33,gray,1,[3,3]);tag('θ₁, θ₂',269,95,87,green);break;
+      const target=[197,42];
+      const elbow=step(2)?[197,112]:[87,42];
+      path([[87,112],step(2)?[87,42]:[197,112],target],gray,3,[5,4]);
+      path([[87,112],elbow,target],ink,5);
+      dot(87,112,6,green);dot(...elbow,6,green);dot(...target,6,orange);
+      text('target (x,y)',272,42,orange);text('θ₁, θ₂',267,104,green);break;
+    }
+    case 'jacobian':{
+      const a=.32+.24*pulse,b=.32-.42*pulse;
+      const [x,y]=arm(a,b,54,112,green);
+      const vx=-24*sin(a)-24*sin(b),vy=-24*cos(a)-24*cos(b);
+      arrow(x,y,x+vx,y+vy,orange,2.6);
+      arrow(x,y,x-12*sin(b),y-12*cos(b),blue);
+      arrow(x-12*sin(b),y-12*cos(b),x+vx,y+vy,blue);
+      text('v = J(q) q̇',267,46,orange,16);
+      text('τ = Jᵀ F',267,93,green,15);break;
+    }
+    case 'impedance':{
+      const x=220-76*pulse;
+      line(42,22,42,120,ink,3);
+      line(245,22,245,120,gray,1.5,[4,4]);
+      path(range(19).map(i=>[42+(x-42)*i/18,49+(i===0||i===18?0:i%2?9:-9)]),green,2);
+      line(42,93,x,93,ink);
+      box(65,84,40,18,'white',green);
+      box(x,38,50,66,pale,ink);
+      text('M',x+25,72,ink,17);text('K',73,27,green);text('D',85,115,green);
+      if(pulse>.01) {
+        arrow(x+52+58*pulse,70,x+52,70,orange,2.6);
+        text('F ext',x+85,49,orange);
+      }
+      break;
+    }
+    case 'urdf':
+      tag('base',180,21,77,green,true,24);
+      line(180,34,180,53);tag('link 1',180,65,77,green,step(3)===0,24);
+      for(const x of [92,268]) {
+        line(180,78,x,102,gray,2);
+        tag(x===92?'link 2':'link 3',x,115,80,green,step(3)===(x===92?1:2),24);
+      }
+      text('joint',215,43,gray);break;
+    case 'ros2':
+      tag('camera',49,72,80,green,step(3)===0);
+      arrow(92,72,110,72);tag('/image',161,72,90,blue,step(3)===1);
+      ['vision','planner','logger'].forEach((name,i)=>{
+        const y=27+45*i;
+        arrow(209,72,251,y,gray);
+        tag(name,303,y,90,green,step(3)===2);
+      });break;
+    case 'kalman':{
+      const density=(mu,sigma)=>x=>117-1700/sigma*Math.exp(-.5*((x-mu)/sigma)**2);
+      line(22,117,340,117,gray);
+      curve(density(124,46),22,338,gray,2,[5,4]);
+      curve(density(235,28),22,338,blue,2);
+      if(step(2)) curve(density(205,24),22,338,green,2.6);
+      text('prior',88,51,gray);text('sensor',290,47,blue);
+      if(step(2)) text('update',176,23,green);
+      break;
+    }
+    case 'fusion':
+      axes(31,115,334,18);
+      for(const [offset,col] of [[-18,gray],[18,blue],[-10.8,green]]) {
+        const estimate=x=>72-13*sin(x/36)+offset;
+        curve(estimate,32,320,col,col===green?3:1.7);
+        const x=32+288*u;
+        dot(x,estimate(x),4,col);
+      }
+      text('sensor 1',83,20,gray);text('fusion',180,20,green);text('sensor 2',277,20,blue);break;
+    case 'rrt':{
+      const points=[[38,112],[71,100],[102,72],[133,44],[168,23],[211,26],[251,47],[287,41],[323,30]];
+      const branches=[[1,65,67],[2,79,35],[2,131,86],[3,105,26],[4,155,46],[5,235,17],[6,247,87],[7,303,74]];
+      box(151,52,69,70,pale,gray);
+      const explored=Math.min(8,step(16));
+      for(let i=1;i<=explored;i++) {
+        line(...points[i-1],...points[i],gray);
+        const [parent,x,y]=branches[i-1];
+        line(...points[parent],x,y,gray);dot(x,y,3,gray);
+        dot(...points[i],3,gray);
+      }
+      if(explored===8) path(points,green,3);
+      dot(...points[0],5,ink);dot(...points[8],6,green);
+      text('start',40,132);text('goal',320,13,green);break;
     }
     case 'mpc':
       axes(26,118,332,16);line(28,94,149,72,ink,2);

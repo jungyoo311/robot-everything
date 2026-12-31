@@ -2,7 +2,7 @@
 
 ML과 로봇 학습의 개념을 애니메이션, 수식, 계산 예시로 정리하고 논문별로 실험 결과와 한계를 기록하는 한국어 공부 노트입니다.
 
-- [개념 목록](docs/index.html) · ML 68개, 로봇 기술 15개
+- [개념 목록](docs/index.html) · ML 68개, 로봇 기술 25개
 - [ML 실습](docs/lab/index.html) · 8개 실험과 [면접 문제 24개](docs/lab/index.html#interview)
 - [강의별 논문 노트](docs/notes/index.html) · 2026년 9월 8일~12월 3일, 20개 강의 자료와 논문 94편 · [Diffusion Policy](docs/notes/diffusion-policy.html)
 - [논문 정리 템플릿](notes/paper-note-template.md)
@@ -26,6 +26,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 GitHub Pages는 `main` 브랜치의 `docs/`를 게시합니다. 수정한 원본과 생성된 `docs/`를 함께 커밋하고 푸시하면 됩니다. 개인 메모와 즐겨찾기는 브라우저에 저장됩니다.
 
 ## 출처
+
+- 로봇 기술 노트에는 제공받은 Robotics 101 영상(@Av1dlive)의 개념과 예시를 참고했습니다.
 
 - [ML Visualized](https://mlvisualized.com/chapters/introduction)의 목차와 [Martin의 로봇 학습 가이드](https://x.com/0x_meden/article/2134994080765518125)를 참고했습니다.
 - MSE와 이진 교차 엔트로피의 배경은 [Gavin Hung의 Machine Learning Visualized](https://github.com/gavinkhung/machine-learning-visualized/blob/main/book/main.pdf) 4~5쪽과 21쪽을 참고했습니다. 실습은 독립적인 JavaScript 구현입니다.
