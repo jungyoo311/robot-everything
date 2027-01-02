@@ -48,20 +48,34 @@ mark {color:inherit;background:#fbdac8;padding:0 .12em .02em;border-radius:7px}
 .paperList article {padding:18px 20px;background:white;border:1px solid var(--line);border-radius:10px;margin:12px 0}
 .paperList h2 a {color:var(--ink)}
 .paperList article p {margin-top:8px}
-#sections {gap:2px;border:1px solid #bcbdb8;border-radius:9px;padding:3px;background:#fff}
-#sections button {border-radius:6px;font-size:14px;padding:6px 13px}
-#sections button[aria-pressed=true], #save[aria-pressed=true] {background:var(--ink);color:white}
-.search,.control {height:41px;border:1px solid #bcbdb8;background:white;border-radius:9px}
-.search {padding:0 13px;gap:10px;width:190px}
+#sections {display:grid;grid-template-columns:3fr 4fr;gap:10px;width:100%}
+#sections > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sections .page-links {grid-template-columns:repeat(4,minmax(0,1fr))}
+#sections .concept-links[hidden] + .page-links {grid-column:1/-1}
+#sections :is(a,button) {
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  min-height:78px;padding:12px 14px;color:var(--ink);background:white;
+  border:1px solid #c5c5bf;border-radius:10px;text-align:left;text-decoration:none;
+  line-height:1.35;letter-spacing:-.025em;
+}
+#sections strong {font-size:18px;font-weight:800}
+#sections span {font-size:14px;font-weight:500;color:#53565f;margin-top:4px}
+#sections .page-links a::after {content:"↗";position:absolute;top:12px;right:13px;font-size:17px;color:#636770}
+#sections :is(a,button):hover {border-color:var(--ink);box-shadow:0 2px 0 #17191e18}
+#sections :is([aria-pressed=true],[aria-current=page]),#save[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:white}
+#sections :is([aria-pressed=true],[aria-current=page]) span {color:#e3e4e9}
+#sections [aria-current=page]::after {display:none}
+.search,.control {height:46px;border:1px solid #bcbdb8;background:white;border-radius:9px}
+.search {padding:0 13px;gap:10px;width:240px}
 .search:focus-within {border-color:var(--ink)}
 .search input {min-width:0;width:100%;outline:0;border:0;background:transparent;font-size:14px}
 .magnify {position:relative;flex:none;width:13px;height:13px;border:2px solid;border-radius:50%;margin:0 2px 2px 0}
 .magnify::after {content:"";position:absolute;top:10px;left:9px;width:6px;height:2px;background:currentColor;transform:rotate(45deg)}
-.control {width:41px;display:grid;place-items:center}
+.control {display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px;font-size:15px}
 .pause {display:block;width:12px;height:15px;border-inline:4px solid var(--ink)}
 .resume {width:0;height:0;border-block:8px solid transparent;border-left:13px solid;margin-left:3px}
-#filters {margin:15px 0 14px;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
-#filters button, #filters a {font-size:14px;display:flex;align-items:center;gap:7px;color:#484b51;min-height:31px;border-bottom:2px solid transparent;font-weight:700;text-decoration:none}
+#filters {margin:16px 0;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
+#filters button, #filters a {font-size:16px;display:flex;align-items:center;gap:8px;color:#484b51;min-height:40px;border-bottom:2px solid transparent;font-weight:700;text-decoration:none}
 #filters button[aria-pressed=true] {border-color:var(--ink);color:var(--ink)}
 .swatch {display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--accent)}
 #cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -134,7 +148,8 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
 @media (max-width:1050px) {
   main {padding-top:23px}
   .tools {gap:8px}
-  .search {width:158px}
+  #sections {grid-template-columns:1fr}
+  #sections :is(a,button) {min-height:68px}
   #cards {gap:9px}
   .cardHead {padding:8px}
   .cardTitle {font-size:16px}
@@ -148,20 +163,26 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
   .caption {font-size:14px}
   #filters {margin:12px 0;gap:4px 18px}
   .search {flex:1;min-width:100px}
+  .tools {width:100%}
+  #sections .page-links {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:620px) {
   main {padding:18px 12px}
   #cards {grid-template-columns:1fr;gap:11px}
   .tools {width:100%;gap:7px;flex-wrap:wrap}
-  #sections button {padding:6px 9px;font-size:13px}
+  #sections :is(a,button) {padding:9px 10px;min-height:64px}
+  #sections strong {font-size:16px}
+  #sections span {font-size:13px}
+  #sections .concept-links :is(button,a) {align-items:center;text-align:center;min-height:48px}
+  #sections .concept-links span {display:none}
   .search {padding:0 9px}
-  .control {width:37px}
+  .control {padding:0 11px;font-size:14px}
   .papers {font-size:13px}
   .cardHead {padding:8px 11px}
   .badge {font-size:11px;padding:3px 7px}
   .caption {min-height:0;padding:9px 12px}
-  #filters {gap:3px 14px}
-  #filters button {font-size:13px;gap:5px}
+  #filters {gap:4px 16px}
+  #filters button {font-size:15px;gap:5px;min-height:34px}
   .swatch {width:9px;height:9px}
   .content {padding:10px 15px 20px}
   .readerHead {padding:10px 13px}
@@ -171,7 +192,7 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
   #gif {margin-left:0}
 }
 @media print {
-  .tools,dialog,footer {display:none}
+  .tools,#sections,dialog,footer {display:none}
   main {padding:0}
   #cards {grid-template-columns:repeat(3,minmax(0,1fr))}
   .card {break-inside:avoid}
@@ -179,8 +200,7 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
 }
 
 .lab {max-width:1180px}
-.lab header nav {gap:20px}
-.lab header a,.lab .links a,.lab #next {font-weight:750;font-size:14px;color:#30353c}
+.lab .links a,.lab #next {font-weight:750;font-size:14px;color:#30353c}
 #modules {display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 30px}
 #modules a {padding:7px 11px;border:1px solid #b9bbb9;border-radius:7px;background:#fff;text-decoration:none;font-size:14px;font-weight:720;color:var(--ink)}
 #modules a[aria-current] {background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -241,7 +261,6 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
 }
 @media(max-width:680px){
   .lab .intro {flex-wrap:wrap;gap:10px}
-  .lab header nav {gap:12px}
   #modules {margin:16px 0 22px;gap:6px}
   #modules a {font-size:12px;padding:6px 8px}
   #charts {grid-template-columns:1fr}
@@ -258,7 +277,17 @@ textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15
   <main class="lab">
     <header>
       <h1>ML <mark>Lab</mark></h1>
-      <nav aria-label="사이트 메뉴"><a href="../index.html">개념 노트</a><a href="../notes/index.html">논문</a><a href="../resume/index.html">레쥬메</a><a href="../dsa/index.html">DSA</a></nav>
+      <nav id="sections" aria-label="사이트 메뉴">
+<div class="concept-links">
+<a href="../index.html#ml"><strong>ML 개념</strong><span>수식과 애니메이션</span></a>
+<a href="../index.html#robot"><strong>로봇 기술</strong><span>제어와 로봇 학습</span></a>
+<a href="../index.html#saved"><strong>저장함</strong><span>즐겨찾기와 메모</span></a>
+</div><div class="page-links">
+<a href="../lab/index.html" aria-current="page"><strong>ML 실습</strong><span>실험과 모의면접</span></a>
+<a href="../notes/index.html"><strong>논문 노트</strong><span>강의별 논문 정리</span></a>
+<a href="../resume/index.html"><strong>레쥬메</strong><span>Franka · SGLang</span></a>
+<a href="../dsa/index.html"><strong>DSA</strong><span>코딩 패턴 훈련</span></a>
+</div></nav>
     </header>
     <nav id="modules" aria-label="학습 모듈"><a href="#evaluation">Model Evaluation</a>
 <a href="#quantization">Quantization</a>

@@ -1,6 +1,5 @@
 .lab {max-width:1180px}
-.lab header nav {gap:20px}
-.lab header a,.lab .links a,.lab #next {font-weight:750;font-size:14px;color:#30353c}
+.lab .links a,.lab #next {font-weight:750;font-size:14px;color:#30353c}
 #modules {display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 30px}
 #modules a {padding:7px 11px;border:1px solid #b9bbb9;border-radius:7px;background:#fff;text-decoration:none;font-size:14px;font-weight:720;color:var(--ink)}
 #modules a[aria-current] {background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -61,7 +60,6 @@
 }
 @media(max-width:680px){
   .lab .intro {flex-wrap:wrap;gap:10px}
-  .lab header nav {gap:12px}
   #modules {margin:16px 0 22px;gap:6px}
   #modules a {font-size:12px;padding:6px 8px}
   #charts {grid-template-columns:1fr}

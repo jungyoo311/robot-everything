@@ -29,7 +29,7 @@ def paper_card(paper, date, seen):
 </details>"""
 
 
-def build_lectures(root, notes, style, entries):
+def build_lectures(root, notes, style, entries, navigation):
     site = root / "site"
     data = json.loads((root / "notes/lectures.json").read_text())
     dates, links, sections, seen = [], [], [], set()
@@ -45,6 +45,7 @@ def build_lectures(root, notes, style, entries):
   <div class="paperGrid">{cards}</div>
 </section>""")
     page = (site / "papers.html").read_text()
+    page = page.replace("<!-- navigation -->", navigation)
     page = page.replace("/* styles */", style + "\n" + (site / "lectures.css").read_text())
     page = page.replace("/* scripts */", (site / "lectures.js").read_text())
     page = page.replace("<!-- dates -->", "\n".join(dates))

@@ -134,11 +134,42 @@ def card(index, frame):
 </details>"""
 
 
+def navigation(current):
+    home = current == "index"
+    prefix = "" if home else "../"
+    concepts = [
+        ("ml", "ML 개념", "수식과 애니메이션"),
+        ("robot", "로봇 기술", "제어와 로봇 학습"),
+        ("saved", "저장함", "즐겨찾기와 메모"),
+    ]
+    pages = [
+        ("lab", "ML 실습", "실험과 모의면접"),
+        ("notes", "논문 노트", "강의별 논문 정리"),
+        ("resume", "레쥬메", "Franka · SGLang"),
+        ("dsa", "DSA", "코딩 패턴 훈련"),
+    ]
+    items = ['<nav id="sections" aria-label="사이트 메뉴">']
+    items.append('<div class="concept-links"' + (' hidden' if home else '') + '>')
+    for key, title, description in concepts:
+        label = f'<strong>{title}</strong><span>{description}</span>'
+        if home:
+            items.append(f'<button data-section="{key}" aria-pressed="false">{label}</button>')
+        else:
+            items.append(f'<a href="../index.html#{key}">{label}</a>')
+    items.append('</div><div class="page-links">')
+    for key, title, description in pages:
+        active = ' aria-current="page"' if key == current else ''
+        items.append(f'<a href="{prefix}{key}/index.html"{active}><strong>{title}</strong><span>{description}</span></a>')
+    items.append('</div></nav>')
+    return "\n".join(items)
+
+
 filters = {}
 for frame in frames:
     topic = frame["topic"]
     filters.setdefault(topic["category"], f'<a href="#topic-{topic["id"]}">{topic["category"]}</a>')
 page = (site / "template.html").read_text()
+page = page.replace("<!-- navigation -->", navigation("index"))
 page = page.replace("/* styles */", (site / "style.css").read_text())
 page = page.replace("<!-- filters -->", "\n".join(filters.values()))
 page = page.replace("<!-- cards -->", "\n".join(card(i, f) for i, f in enumerate(frames)))
@@ -156,7 +187,7 @@ for paper in sorted((root / "notes").glob("*.html")):
     entries.append(f'<article><h2><a href="{escape(paper.name)}">{title}</a></h2><p>{question}</p></article>')
     copy2(paper, notes)
 note_styles = (site / "style.css").read_text().replace("url('Robot_Learning", "url('../Robot_Learning")
-build_lectures(root, notes, note_styles, entries)
+build_lectures(root, notes, note_styles, entries, navigation("notes"))
 
 lab = docs / "lab"
 lab.mkdir(exist_ok=True)
@@ -167,6 +198,7 @@ modules = json.loads(subprocess.check_output(
 links = [f'<a href="#{item["id"]}">{escape(item["name"])}</a>' for item in modules]
 links.append('<a href="#interview">Mock Interview</a>')
 lab_page = (site / "lab.html").read_text()
+lab_page = lab_page.replace("<!-- navigation -->", navigation("lab"))
 lab_page = lab_page.replace("/* styles */", note_styles + "\n" + (site / "lab.css").read_text())
 lab_page = lab_page.replace("<!-- modules -->", "\n".join(links))
 lab_page = lab_page.replace("/* scripts */", "\n".join([models, (site / "interview.js").read_text(), (site / "lab.js").read_text()]))
@@ -175,11 +207,13 @@ lab_page = lab_page.replace("/* scripts */", "\n".join([models, (site / "intervi
 resume = docs / "resume"
 resume.mkdir(exist_ok=True)
 resume_page = (site / "resume.html").read_text().replace("/* styles */", note_styles)
+resume_page = resume_page.replace("<!-- navigation -->", navigation("resume"))
 (resume / "index.html").write_text(resume_page)
 
 dsa = docs / "dsa"
 dsa.mkdir(exist_ok=True)
 dsa_page = (site / "dsa.html").read_text()
+dsa_page = dsa_page.replace("<!-- navigation -->", navigation("dsa"))
 dsa_page = dsa_page.replace("/* styles */", note_styles + "\n" + (site / "dsa.css").read_text())
 dsa_data = (site / "dsa.json").read_text().replace("</", "<\\/")
 dsa_scripts = ["const reviewData = " + dsa_data, (site / "dsa-models.js").read_text(), (site / "dsa.js").read_text()]

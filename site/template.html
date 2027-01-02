@@ -11,21 +11,13 @@
     <header>
       <h1 id="heading">Machine <mark>Learning</mark></h1>
       <div class="tools">
-        <nav aria-label="노트 종류" id="sections" hidden>
-          <button data-section="ml" aria-pressed="true">ML</button>
-          <button data-section="robot" aria-pressed="false">로봇</button>
-          <button data-section="saved" aria-pressed="false">저장함</button>
-        </nav>
-        <a class="papers" href="lab/index.html">실습</a>
-        <a class="papers" href="notes/index.html">논문</a>
-        <a class="papers" href="resume/index.html">레쥬메</a>
-        <a class="papers" href="dsa/index.html">DSA</a>
         <label class="search" hidden>
           <span class="magnify" aria-hidden="true"></span>
           <input id="search" type="search" placeholder="개념 검색" aria-label="개념 검색">
         </label>
-        <button id="motion" class="control" aria-label="애니메이션 일시정지" title="애니메이션 일시정지" hidden><span class="pause"></span></button>
+        <button id="motion" class="control" aria-label="애니메이션 일시정지" title="애니메이션 일시정지" hidden><span class="pause"></span><span id="motionLabel">일시정지</span></button>
       </div>
+      <!-- navigation -->
     </header>
     <nav id="filters" aria-label="챕터"><!-- filters --></nav>
     <section id="cards" aria-label="개념 목록"><!-- cards --></section>

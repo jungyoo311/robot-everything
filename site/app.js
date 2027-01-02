@@ -99,7 +99,7 @@ function chooseSection(name) {
   section = name;
   group = -1;
   search.value = '';
-  for (const item of sectionBar.children) item.setAttribute('aria-pressed', item.dataset.section === name);
+  for (const item of sectionBar.querySelectorAll('[data-section]')) item.setAttribute('aria-pressed', item.dataset.section === name);
   find('heading').innerHTML = {ml:'Machine <mark>Learning</mark>', robot:'Robotics <mark>Techniques</mark>', saved:'저장한 <mark>개념</mark>'}[name];
   filterBar.replaceChildren();
   const rows = name==='ml' ? [['전체',-1], ...chapters.slice(0,7).map(([title],i)=>[title,i])] :
@@ -119,7 +119,7 @@ function chooseSection(name) {
   }
   filter();
 }
-for (const item of sectionBar.children) item.onclick = () => chooseSection(item.dataset.section);
+for (const item of sectionBar.querySelectorAll('[data-section]')) item.onclick = () => chooseSection(item.dataset.section);
 search.oninput = filter;
 function updateMotion() {
   const control = find('motion');
@@ -127,6 +127,7 @@ function updateMotion() {
   control.title = text;
   control.setAttribute('aria-label',text);
   control.firstElementChild.className = running ? 'pause' : 'resume';
+  find('motionLabel').textContent = running ? '일시정지' : '재생';
   find('play').textContent = playing ? '일시정지' : '재생';
   refresh();
 }
@@ -248,8 +249,8 @@ find('gif').onclick = async () => {
 };
 window.addEventListener('resize',refresh);
 document.fonts?.ready.then(refresh);
-chooseSection(location.hash === '#robot' ? 'robot' : 'ml');
-sectionBar.hidden = false;
+chooseSection(location.hash === '#robot' ? 'robot' : location.hash === '#saved' ? 'saved' : 'ml');
+sectionBar.querySelector('.concept-links').hidden = false;
 search.parentElement.hidden = false;
 find('motion').hidden = false;
 updateMotion();
