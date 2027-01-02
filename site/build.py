@@ -11,8 +11,6 @@ from pathlib import Path
 from shutil import copy2
 from lectures import build_lectures
 
-from PIL import Image, ImageDraw, ImageFont
-
 site = Path(__file__).resolve().parent
 root = site.parent
 docs = root / "docs"
@@ -33,6 +31,12 @@ const frames = topics.map(topic => {
 console.log(JSON.stringify(frames));
 """
 js = "\n".join(path.read_text() for path in scripts[:2])
+index = docs / "index.html"
+previous = index.read_text() if index.exists() else ""
+# Keep the existing posters when only navigation or other pages change.
+posters = {}
+if js in previous:
+    posters = dict(re.findall(r'id="topic-([^"]+)"[^<]*<summary>.*?data:image/png;base64,([^"]+)"', previous, re.S))
 frames = json.loads(subprocess.check_output(["node", "-"], input=(js + capture).encode()))
 lessons = json.loads((site / "lessons.json").read_text())
 if set(lessons) != {frame["topic"]["id"] for frame in frames}:
@@ -41,10 +45,18 @@ if set(lessons) != {frame["topic"]["id"] for frame in frames}:
 
 @lru_cache
 def font(size):
-    return ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+    from PIL import ImageFont
+
+    try:
+        return ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+    except OSError:
+        from matplotlib import get_data_path
+        return ImageFont.truetype(str(Path(get_data_path()) / "fonts/ttf/DejaVuSans-Bold.ttf"), size)
 
 
 def poster(ops):
+    from PIL import Image, ImageDraw
+
     image = Image.new("RGB", (720, 288), "white")
     draw = ImageDraw.Draw(image)
     state = {}
@@ -111,10 +123,11 @@ def reading(topic):
 def card(index, frame):
     topic = frame["topic"]
     accent, tint = frame["colors"]
+    image = posters.get(topic["id"]) or poster(frame["ops"])
     return f"""<details class="card" id="topic-{topic['id']}" data-index="{index}" style="--accent:{accent};--tint:{tint}">
   <summary>
     <span class="cardHead"><span class="cardTitle">{escape(topic['title'])}</span><span class="badge">{escape(topic['label'])}</span></span>
-    <span class="picture"><img width="720" height="288" alt="" src="data:image/png;base64,{poster(frame['ops'])}"><canvas aria-hidden="true"></canvas></span>
+    <span class="picture"><img width="720" height="288" alt="" src="data:image/png;base64,{image}"><canvas aria-hidden="true"></canvas></span>
     <span class="caption">{escape(topic['summary'])}</span>
   </summary>
   <div class="reading">{reading(topic)}<a href="{topic['source']}">참고 자료 ↗</a></div>
@@ -163,3 +176,12 @@ resume = docs / "resume"
 resume.mkdir(exist_ok=True)
 resume_page = (site / "resume.html").read_text().replace("/* styles */", note_styles)
 (resume / "index.html").write_text(resume_page)
+
+dsa = docs / "dsa"
+dsa.mkdir(exist_ok=True)
+dsa_page = (site / "dsa.html").read_text()
+dsa_page = dsa_page.replace("/* styles */", note_styles + "\n" + (site / "dsa.css").read_text())
+dsa_data = (site / "dsa.json").read_text().replace("</", "<\\/")
+dsa_scripts = ["const reviewData = " + dsa_data, (site / "dsa-models.js").read_text(), (site / "dsa.js").read_text()]
+dsa_page = dsa_page.replace("/* scripts */", "\n".join(dsa_scripts))
+(dsa / "index.html").write_text(dsa_page)

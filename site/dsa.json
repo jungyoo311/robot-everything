@@ -1,0 +1,633 @@
+{
+  "patterns": [
+    {
+      "id": "hash",
+      "name": "Hash map",
+      "signal": "쌍 찾기, 본 적 있는지, 개수 세기, 묶기",
+      "outline": "짝이 이미 있는지 먼저 보고, 없으면 나를 저장한다",
+      "cost": "시간 O(n), 공간 O(n)",
+      "mistake": "저장을 먼저 하면 자기 자신과 짝이 된다",
+      "links": [
+        [
+          "Two Sum (1)",
+          "two-sum"
+        ],
+        [
+          "Group Anagrams (49)",
+          "group-anagrams"
+        ],
+        [
+          "Subarray Sum Equals K (560)",
+          "subarray-sum-equals-k"
+        ]
+      ],
+      "code": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n    return []",
+      "pseudo": {
+        "2": "기록 비우기",
+        "3": "값과 인덱스 순회",
+        "4": "필요한 짝이 기록에 있나?",
+        "5": "두 인덱스 반환",
+        "6": "지금 값을 기록",
+        "7": "빈 배열 반환"
+      }
+    },
+    {
+      "id": "two",
+      "name": "Two pointers",
+      "signal": "정렬된 배열에서 쌍 찾기, 양 끝에서 좁히기, 제자리 처리",
+      "outline": "합이 작으면 왼쪽을 올리고, 크면 오른쪽을 내린다",
+      "cost": "시간 O(n), 공간 O(1). 정렬이 필요하면 O(n log n)",
+      "mistake": "정렬되지 않은 배열에 그대로 쓰는 것",
+      "links": [
+        [
+          "Two Sum II (167)",
+          "two-sum-ii"
+        ],
+        [
+          "3Sum (15)",
+          "3sum"
+        ],
+        [
+          "Container With Most Water (11)",
+          "container-with-most-water"
+        ]
+      ],
+      "code": "def two_sum_sorted(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []",
+      "pseudo": {
+        "2": "양 끝에 포인터 두기",
+        "3": "왼쪽이 오른쪽보다 앞인가?",
+        "4": "두 값 더하기",
+        "5": "목표와 같나?",
+        "6": "두 인덱스 반환",
+        "7": "합이 더 작나?",
+        "8": "왼쪽을 한 칸 이동",
+        "9": "그 외에는",
+        "10": "오른쪽을 한 칸 이동",
+        "11": "빈 배열 반환"
+      }
+    },
+    {
+      "id": "window",
+      "name": "Sliding window",
+      "signal": "연속된 구간(substring, subarray)의 최대 또는 최소 길이",
+      "outline": "오른쪽을 넣고, 조건이 깨진 동안 왼쪽을 빼고, 답을 갱신한다",
+      "cost": "시간 O(n), 공간 O(k)",
+      "mistake": "음수가 있는 배열의 구간 합에는 쓸 수 없다. 그때는 prefix sum과 hash map을 쓴다",
+      "links": [
+        [
+          "Longest Substring Without Repeating Characters (3)",
+          "longest-substring-without-repeating-characters"
+        ],
+        [
+          "Minimum Size Subarray Sum (209)",
+          "minimum-size-subarray-sum"
+        ]
+      ],
+      "code": "def longest_unique(s):\n    window = set()\n    left = best = 0\n    for right, ch in enumerate(s):\n        while ch in window:\n            window.remove(s[left])\n            left += 1\n        window.add(ch)\n        best = max(best, right - left + 1)\n    return best",
+      "pseudo": {
+        "2": "집합 비우기",
+        "3": "왼쪽과 최댓값 초기화",
+        "4": "오른쪽 문자 순회",
+        "5": "문자가 이미 있나?",
+        "6": "왼쪽 문자 제거",
+        "7": "왼쪽 한 칸 이동",
+        "8": "새 문자 추가",
+        "9": "최대 길이 갱신",
+        "10": "최대 길이 반환"
+      }
+    },
+    {
+      "id": "stack",
+      "name": "Monotonic stack",
+      "signal": "다음으로 큰 값, 며칠 뒤, 가장 가까운 것. 괄호 짝 맞추기는 일반 stack",
+      "outline": "새 값이 stack 맨 위보다 크면 꺼내면서 답을 채우고, 나를 넣는다",
+      "cost": "시간 O(n), 공간 O(n). 각 원소는 한 번 들어가고 한 번 나온다",
+      "mistake": "값 대신 인덱스를 저장해야 거리를 구할 수 있다",
+      "links": [
+        [
+          "Valid Parentheses (20)",
+          "valid-parentheses"
+        ],
+        [
+          "Daily Temperatures (739)",
+          "daily-temperatures"
+        ]
+      ],
+      "code": "def days_until_warmer(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] < t:\n            j = stack.pop()\n            answer[j] = i - j\n        stack.append(i)\n    return answer",
+      "pseudo": {
+        "2": "답을 0으로 채우기",
+        "3": "스택 비우기",
+        "4": "날짜와 기온 순회",
+        "5": "스택 위보다 따뜻한가?",
+        "6": "이전 날짜 꺼내기",
+        "7": "날짜 차이 기록",
+        "8": "오늘 인덱스 넣기",
+        "9": "답 반환"
+      }
+    },
+    {
+      "id": "binary",
+      "name": "Binary search",
+      "signal": "정렬됨, O(log n), \"조건을 만족하는 최소값\"",
+      "outline": "조건이 참이면 right = mid, 거짓이면 left = mid + 1",
+      "cost": "시간 O(log n), 공간 O(1)",
+      "mistake": "left < right와 right = mid를 한 쌍으로 외운다. left <= right와 섞으면 무한 루프가 된다",
+      "links": [
+        [
+          "Binary Search (704)",
+          "binary-search"
+        ],
+        [
+          "Search in Rotated Sorted Array (33)",
+          "search-in-rotated-sorted-array"
+        ],
+        [
+          "Koko Eating Bananas (875)",
+          "koko-eating-bananas"
+        ]
+      ],
+      "code": "def first_at_least(nums, target):\n    left, right = 0, len(nums)\n    while left < right:\n        mid = (left + right) // 2\n        if nums[mid] >= target:\n            right = mid\n        else:\n            left = mid + 1\n    return left",
+      "pseudo": {
+        "2": "왼쪽 0, 오른쪽 배열 길이",
+        "3": "왼쪽이 오른쪽보다 앞인가?",
+        "4": "중간 인덱스 계산",
+        "5": "중간 값이 목표 이상인가?",
+        "6": "오른쪽을 중간으로",
+        "7": "그 외에는",
+        "8": "왼쪽을 중간 다음으로",
+        "9": "왼쪽 인덱스 반환"
+      }
+    },
+    {
+      "id": "heap",
+      "name": "Heap",
+      "signal": "가장 큰 K개, K번째, 계속 들어오는 데이터, 실시간 중앙값",
+      "outline": "크기 K인 min-heap을 유지한다. 넘치면 가장 작은 것을 버린다",
+      "cost": "시간 O(n log k), 공간 O(k)",
+      "mistake": "가장 큰 K개에는 min-heap을 쓴다. Python의 heapq 기본 동작은 min-heap이다",
+      "links": [
+        [
+          "Kth Largest Element (215)",
+          "kth-largest-element-in-an-array"
+        ],
+        [
+          "Top K Frequent Elements (347)",
+          "top-k-frequent-elements"
+        ],
+        [
+          "Find Median from Data Stream (295)",
+          "find-median-from-data-stream"
+        ]
+      ],
+      "code": "import heapq\n\ndef kth_largest(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]",
+      "pseudo": {
+        "4": "최소 힙 비우기",
+        "5": "값 순회",
+        "6": "힙에 넣기",
+        "7": "크기가 K를 넘나?",
+        "8": "최솟값 버리기",
+        "9": "힙의 최솟값 반환"
+      }
+    },
+    {
+      "id": "list",
+      "name": "Linked list",
+      "signal": "뒤집기, 순환 찾기, 중간 찾기",
+      "outline": "다음을 저장하고, 방향을 뒤집고, 둘 다 한 칸 간다",
+      "cost": "시간 O(n), 공간 O(1)",
+      "mistake": "다음 노드를 저장하기 전에 연결을 끊는 것. 반환값은 head가 아니라 prev",
+      "links": [
+        [
+          "Reverse Linked List (206)",
+          "reverse-linked-list"
+        ],
+        [
+          "Linked List Cycle (141)",
+          "linked-list-cycle"
+        ]
+      ],
+      "code": "def reverse_list(head):\n    prev, cur = None, head\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return prev\n\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False",
+      "pseudo": {
+        "2": "이전은 없음, 현재는 머리",
+        "3": "현재 노드가 있나?",
+        "4": "다음 노드 저장",
+        "5": "이전 노드로 연결",
+        "6": "이전을 현재로",
+        "7": "현재를 다음으로",
+        "8": "이전 노드 반환",
+        "11": "두 포인터를 머리에 놓기",
+        "12": "빠른 포인터가 두 칸 갈 수 있나?",
+        "13": "느린 포인터 한 칸 이동",
+        "14": "빠른 포인터 두 칸 이동",
+        "15": "같은 노드인가?",
+        "16": "순환 있음 반환",
+        "17": "순환 없음 반환"
+      }
+    },
+    {
+      "id": "tree",
+      "name": "Tree DFS",
+      "signal": "깊이, 경로, 공통 조상, 아래 답을 모아 위 답을 만드는 문제",
+      "outline": "빈 노드를 처리하고, 왼쪽과 오른쪽에 묻고, 둘을 합쳐 반환한다",
+      "cost": "시간 O(n), 공간 O(h)",
+      "mistake": "빈 노드 처리를 빠뜨리는 것. 한쪽으로 치우친 트리에서는 h가 n이 된다",
+      "links": [
+        [
+          "Maximum Depth (104)",
+          "maximum-depth-of-binary-tree"
+        ],
+        [
+          "Lowest Common Ancestor (236)",
+          "lowest-common-ancestor-of-a-binary-tree"
+        ],
+        [
+          "Validate BST (98)",
+          "validate-bst"
+        ]
+      ],
+      "code": "def max_depth(root):\n    if not root:\n        return 0\n    return 1 + max(max_depth(root.left), max_depth(root.right))\n\ndef lowest_common_ancestor(root, p, q):\n    if not root or root is p or root is q:\n        return root\n    left = lowest_common_ancestor(root.left, p, q)\n    right = lowest_common_ancestor(root.right, p, q)\n    if left and right:\n        return root\n    return left or right",
+      "pseudo": {
+        "2": "빈 노드인가?",
+        "3": "깊이 0 반환",
+        "4": "양쪽 깊이 중 큰 값에 1 더해 반환",
+        "7": "비었거나 p 또는 q인가?",
+        "8": "현재 노드 반환",
+        "9": "왼쪽에서 찾기",
+        "10": "오른쪽에서 찾기",
+        "11": "양쪽에서 찾았나?",
+        "12": "현재 노드 반환",
+        "13": "찾은 쪽 반환"
+      }
+    },
+    {
+      "id": "bfs",
+      "name": "BFS",
+      "signal": "최소 이동 횟수, 층별 탐색, 동시에 퍼지는 것 (간선 비용이 모두 같을 때)",
+      "outline": "시작점을 queue에 넣고 방문 표시한다. 꺼내고, 이웃을 표시하고, 넣는다",
+      "cost": "시간 O(행 × 열), 공간 O(행 × 열)",
+      "mistake": "방문 표시는 꺼낼 때가 아니라 넣을 때 한다",
+      "links": [
+        [
+          "Binary Tree Level Order Traversal (102)",
+          "binary-tree-level-order-traversal"
+        ],
+        [
+          "Rotting Oranges (994)",
+          "rotting-oranges"
+        ],
+        [
+          "Shortest Path in Binary Matrix (1091)",
+          "shortest-path-in-binary-matrix"
+        ]
+      ],
+      "code": "from collections import deque\n\ndef shortest_path(grid, start, goal):\n    rows, cols = len(grid), len(grid[0])\n    queue = deque([(start[0], start[1], 0)])\n    seen = {start}\n    while queue:\n        r, c, steps = queue.popleft()\n        if (r, c) == goal:\n            return steps\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and (nr, nc) not in seen:\n                seen.add((nr, nc))\n                queue.append((nr, nc, steps + 1))\n    return -1",
+      "pseudo": {
+        "4": "행과 열 확인",
+        "5": "시작점을 거리 0으로 넣기",
+        "6": "시작점 방문 표시",
+        "7": "큐가 비어 있지 않나?",
+        "8": "맨 앞 위치와 거리 꺼내기",
+        "9": "목표인가?",
+        "10": "거리 반환",
+        "11": "네 방향 순회",
+        "12": "이웃 좌표 계산",
+        "13": "범위 안의 미방문 통로인가?",
+        "14": "방문 표시",
+        "15": "거리에 1을 더해 넣기",
+        "16": "−1 반환"
+      }
+    },
+    {
+      "id": "dfs",
+      "name": "Graph DFS",
+      "signal": "연결된 덩어리 개수, 영역 크기, 도달 가능한지",
+      "outline": "범위 밖이거나 이미 본 곳이면 멈춘다. 표시하고 네 방향으로 간다",
+      "cost": "시간 O(행 × 열), 공간 O(행 × 열)",
+      "mistake": "최단 거리 문제에 DFS를 쓰는 것. 표시하기 전에 재귀 호출하는 것",
+      "links": [
+        [
+          "Number of Islands (200)",
+          "number-of-islands"
+        ],
+        [
+          "Max Area of Island (695)",
+          "max-area-of-island"
+        ]
+      ],
+      "code": "def count_islands(grid):\n    rows, cols = len(grid), len(grid[0])\n\n    def sink(r, c):\n        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != \"1\":\n            return\n        grid[r][c] = \"0\"\n        sink(r + 1, c)\n        sink(r - 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                count += 1\n                sink(r, c)\n    return count",
+      "pseudo": {
+        "2": "행과 열 확인",
+        "5": "범위 밖이거나 땅이 아닌가?",
+        "6": "호출 종료",
+        "7": "현재 땅을 물로 바꾸기",
+        "8": "아래로 재귀",
+        "9": "위로 재귀",
+        "10": "오른쪽으로 재귀",
+        "11": "왼쪽으로 재귀",
+        "13": "섬 개수 초기화",
+        "14": "행 순회",
+        "15": "열 순회",
+        "16": "땅인가?",
+        "17": "섬 개수 증가",
+        "18": "연결된 땅 지우기",
+        "19": "섬 개수 반환"
+      }
+    },
+    {
+      "id": "topo",
+      "name": "Topological sort",
+      "signal": "선행 조건, 의존 관계, 실행 순서, 방향 그래프의 순환 확인",
+      "outline": "들어오는 간선이 0인 것부터 꺼내고, 이웃의 수를 하나 줄이고, 0이 되면 넣는다",
+      "cost": "시간 O(V + E), 공간 O(V + E)",
+      "mistake": "결과 길이가 n보다 작으면 순환이 있다는 뜻이다. 간선 방향은 선행 과목 → 다음 과목",
+      "links": [
+        [
+          "Course Schedule (207)",
+          "course-schedule"
+        ],
+        [
+          "Course Schedule II (210)",
+          "course-schedule-ii"
+        ]
+      ],
+      "code": "from collections import deque\n\ndef course_order(n, prerequisites):\n    graph = [[] for _ in range(n)]\n    indegree = [0] * n\n    for course, before in prerequisites:\n        graph[before].append(course)\n        indegree[course] += 1\n    queue = deque(i for i in range(n) if indegree[i] == 0)\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nxt in graph[node]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0:\n                queue.append(nxt)\n    return order if len(order) == n else []",
+      "pseudo": {
+        "4": "인접 목록 만들기",
+        "5": "진입 차수를 0으로 초기화",
+        "6": "선행 조건 순회",
+        "7": "선행 과목에서 다음 과목으로 연결",
+        "8": "다음 과목의 진입 차수 증가",
+        "9": "진입 차수 0인 과목 넣기",
+        "10": "순서 목록 비우기",
+        "11": "큐가 비어 있지 않나?",
+        "12": "맨 앞 과목 꺼내기",
+        "13": "순서에 추가",
+        "14": "다음 과목 순회",
+        "15": "진입 차수 감소",
+        "16": "0이 되었나?",
+        "17": "큐에 넣기",
+        "18": "모두 처리했으면 순서, 아니면 빈 배열 반환"
+      }
+    },
+    {
+      "id": "intervals",
+      "name": "Intervals",
+      "signal": "시작과 끝이 있는 구간, 회의 시간, 겹침",
+      "outline": "시작으로 정렬한다. 마지막 구간과 겹치면 끝을 늘리고, 아니면 추가한다",
+      "cost": "시간 O(n log n), 공간 O(n)",
+      "mistake": "끝을 새 구간의 끝으로 덮어쓰는 것. 반드시 max를 쓴다",
+      "links": [
+        [
+          "Merge Intervals (56)",
+          "merge-intervals"
+        ],
+        [
+          "Non-overlapping Intervals (435)",
+          "non-overlapping-intervals"
+        ]
+      ],
+      "code": "def merge_intervals(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged",
+      "pseudo": {
+        "2": "결과 비우기",
+        "3": "시작 순으로 구간 순회",
+        "4": "마지막 구간과 겹치나?",
+        "5": "더 먼 끝으로 확장",
+        "6": "그 외에는",
+        "7": "새 구간 추가",
+        "8": "합친 구간 반환"
+      }
+    },
+    {
+      "id": "backtrack",
+      "name": "Backtracking",
+      "signal": "모든 조합, 모든 순열, 모든 부분집합을 **나열**하기. 보통 n이 작다",
+      "outline": "고르고, 더 깊이 가고, 되돌린다",
+      "cost": "부분집합 O(n × 2^n), 순열 O(n × n!)",
+      "mistake": "path를 그대로 저장하면 나중에 바뀐다. path[:]로 복사한다",
+      "links": [
+        [
+          "Subsets (78)",
+          "subsets"
+        ],
+        [
+          "Permutations (46)",
+          "permutations"
+        ],
+        [
+          "Combination Sum (39)",
+          "combination-sum"
+        ]
+      ],
+      "code": "def subsets(nums):\n    result, path = [], []\n\n    def explore(start):\n        result.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            explore(i + 1)\n            path.pop()\n\n    explore(0)\n    return result",
+      "pseudo": {
+        "2": "결과와 경로 비우기",
+        "5": "현재 경로의 복사본 저장",
+        "6": "시작 인덱스부터 순회",
+        "7": "값 선택",
+        "8": "다음 인덱스부터 재귀",
+        "9": "선택 취소",
+        "11": "인덱스 0에서 시작",
+        "12": "부분집합 반환"
+      }
+    },
+    {
+      "id": "dp",
+      "name": "Dynamic programming (1D)",
+      "signal": "방법의 수, 최소 비용, 최대 이익. 같은 작은 문제가 반복된다",
+      "outline": "dp[i]의 뜻을 말로 정하고, 시작값을 넣고, 이전 답으로 다음 답을 채운다",
+      "cost": "시간 O(amount × 동전 수), 공간 O(amount)",
+      "mistake": "dp[0] = 0을 빠뜨리는 것. 동전 문제를 큰 동전부터 고르는 greedy로 푸는 것",
+      "links": [
+        [
+          "Climbing Stairs (70)",
+          "climbing-stairs"
+        ],
+        [
+          "House Robber (198)",
+          "house-robber"
+        ],
+        [
+          "Coin Change (322)",
+          "coin-change"
+        ]
+      ],
+      "code": "def coin_change(coins, amount):\n    dp = [0] + [float(\"inf\")] * amount\n    for a in range(1, amount + 1):\n        for coin in coins:\n            if coin <= a:\n                dp[a] = min(dp[a], dp[a - coin] + 1)\n    return dp[amount] if dp[amount] != float(\"inf\") else -1",
+      "pseudo": {
+        "2": "금액 0은 0, 나머지는 무한대",
+        "3": "금액 1부터 순회",
+        "4": "동전 순회",
+        "5": "현재 금액 이하인가?",
+        "6": "이전 최소 개수에 1을 더해 비교",
+        "7": "가능하면 최소 개수, 아니면 −1 반환"
+      }
+    }
+  ],
+  "pairs": [
+    [
+      "Hash map / Two pointers",
+      "정렬되어 있나? 정렬됨 → two pointers, 아니면 hash map"
+    ],
+    [
+      "Sliding window / Prefix sum + hash map",
+      "구간 합에 음수가 있나? 있으면 prefix sum"
+    ],
+    [
+      "BFS / DFS",
+      "최소 횟수를 묻나? 그렇다 → BFS, 연결 여부나 개수 → DFS"
+    ],
+    [
+      "Heap / 정렬",
+      "데이터가 계속 들어오거나 K가 작나? 그렇다 → heap"
+    ],
+    [
+      "Backtracking / DP",
+      "전부 나열하나, 개수나 최적값만 묻나? 나열 → backtracking, 숫자 하나 → DP"
+    ],
+    [
+      "DFS / Topological sort",
+      "순서나 선행 조건이 있나? 있으면 topological sort"
+    ]
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "text": "정렬되지 않은 배열에서 합이 target인 두 수의 위치",
+      "answer": "hash",
+      "why": "정렬이 안 됐고 위치가 필요하다",
+      "pair": 0
+    },
+    {
+      "id": 2,
+      "text": "정렬된 배열에서 합이 target인 두 수, 추가 메모리 없이",
+      "answer": "two",
+      "why": "정렬됨, O(1) 공간",
+      "pair": 0
+    },
+    {
+      "id": 3,
+      "text": "중복 문자가 없는 가장 긴 연속 부분 문자열",
+      "answer": "window",
+      "why": "연속 구간의 최대 길이",
+      "pair": 1
+    },
+    {
+      "id": 4,
+      "text": "음수가 섞인 배열에서 합이 k인 연속 구간의 개수",
+      "answer": "hash",
+      "why": "음수가 있어 window를 쓸 수 없다. prefix sum을 센다",
+      "pair": 1
+    },
+    {
+      "id": 5,
+      "text": "날마다 더 따뜻한 날까지 며칠 기다려야 하는지",
+      "answer": "stack",
+      "why": "다음으로 큰 값",
+      "pair": null
+    },
+    {
+      "id": 6,
+      "text": "여러 종류의 괄호가 올바르게 닫혔는지",
+      "answer": "stack",
+      "why": "가장 최근에 연 것과 짝을 맞춘다 (일반 stack)",
+      "pair": null
+    },
+    {
+      "id": 7,
+      "text": "제한 시간 안에 일을 끝내는 최소 속도",
+      "answer": "binary",
+      "why": "조건을 만족하는 최소값",
+      "pair": null
+    },
+    {
+      "id": 8,
+      "text": "정렬된 배열에서 target 이상인 첫 위치",
+      "answer": "binary",
+      "why": "정렬됨, 경계 찾기",
+      "pair": null
+    },
+    {
+      "id": 9,
+      "text": "숫자가 계속 들어올 때 현재 가장 큰 K개",
+      "answer": "heap",
+      "why": "스트림과 top-K",
+      "pair": 3
+    },
+    {
+      "id": 10,
+      "text": "연결 리스트에 순환이 있는지, O(1) 공간으로",
+      "answer": "list",
+      "why": "fast와 slow 포인터",
+      "pair": null
+    },
+    {
+      "id": 11,
+      "text": "이진 트리에서 두 노드의 가장 가까운 공통 조상",
+      "answer": "tree",
+      "why": "양쪽 답을 합쳐 올린다",
+      "pair": 2
+    },
+    {
+      "id": 12,
+      "text": "미로에서 출구까지 최소 칸 수",
+      "answer": "bfs",
+      "why": "비용이 같은 최단 거리",
+      "pair": 2
+    },
+    {
+      "id": 13,
+      "text": "썩은 오렌지가 퍼져 모두 썩는 데 걸리는 시간",
+      "answer": "bfs",
+      "why": "여러 곳에서 동시에 퍼진다",
+      "pair": 2
+    },
+    {
+      "id": 14,
+      "text": "지도에서 섬의 개수",
+      "answer": "dfs",
+      "why": "연결된 덩어리 개수",
+      "pair": 2
+    },
+    {
+      "id": 15,
+      "text": "선수 과목이 있을 때 모든 과목을 들을 수 있는지",
+      "answer": "topo",
+      "why": "의존 관계와 순환",
+      "pair": 5
+    },
+    {
+      "id": 16,
+      "text": "겹치는 회의 시간을 하나로 합치기",
+      "answer": "intervals",
+      "why": "시작으로 정렬해 합친다",
+      "pair": null
+    },
+    {
+      "id": 17,
+      "text": "주어진 숫자로 만들 수 있는 모든 부분집합",
+      "answer": "backtrack",
+      "why": "전부 나열",
+      "pair": 4
+    },
+    {
+      "id": 18,
+      "text": "금액을 만드는 데 필요한 최소 동전 수",
+      "answer": "dp",
+      "why": "최적값 하나, 작은 문제가 반복",
+      "pair": 4
+    },
+    {
+      "id": 19,
+      "text": "한 번에 1칸 또는 2칸씩 계단을 오르는 방법의 수",
+      "answer": "dp",
+      "why": "나열이 아니라 개수",
+      "pair": 4
+    },
+    {
+      "id": 20,
+      "text": "애너그램끼리 묶기",
+      "answer": "hash",
+      "why": "같은 key로 묶는다",
+      "pair": 0
+    }
+  ]
+}

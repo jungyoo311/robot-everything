@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSA 하루 리뷰 · Robot Everything</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <main class="dsa">
+    <header>
+      <h1>DSA <mark>하루 리뷰</mark></h1>
+      <nav aria-label="사이트 메뉴">
+        <a class="papers" href="../index.html">개념 노트</a>
+        <a class="papers" href="../lab/index.html">실습</a>
+        <a class="papers" href="../notes/index.html">논문</a>
+        <a class="papers" href="../resume/index.html">레쥬메</a>
+        <a class="papers" href="./" aria-current="page">DSA</a>
+      </nav>
+    </header>
+    <section id="review" aria-labelledby="reviewTitle">
+      <h2 id="reviewTitle">오늘 다시 볼 것</h2>
+      <div id="due"></div>
+      <p id="storage" role="status"></p>
+    </section>
+    <nav id="modes" aria-label="연습 방식">
+      <button data-mode="quiz" aria-pressed="true">신호 맞히기</button>
+      <button data-mode="write" aria-pressed="false">코드 백지 쓰기</button>
+      <button data-mode="patterns" aria-pressed="false">패턴 카드 14개</button>
+    </nav>
+    <section id="quiz" class="card">
+      <div class="cardHead"><h2 class="cardTitle">신호 맞히기</h2><span id="progress"></span></div>
+      <div class="reading">
+        <p id="question" tabindex="-1"></p>
+        <div id="choices" aria-label="패턴 선택"></div>
+        <div id="feedback" role="status" hidden>
+          <strong id="answer"></strong>
+          <p id="reason"></p>
+          <p id="pair"></p>
+          <p id="retry"></p>
+        </div>
+        <div class="controls">
+          <button id="next" hidden>다음 문제</button>
+          <button id="restart" hidden>새로 섞기</button>
+        </div>
+      </div>
+    </section>
+    <section id="write" class="card" hidden>
+      <div class="cardHead">
+        <h2 class="cardTitle">코드 백지 쓰기</h2>
+        <select id="pattern" aria-label="연습할 패턴"></select>
+      </div>
+      <div class="reading">
+        <p id="outline"></p>
+        <div id="editors">
+          <label>내 코드
+            <textarea id="draft" aria-label="내 코드" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" placeholder="Python 코드를 입력하세요"></textarea>
+          </label>
+          <div id="solution" hidden>
+            <strong>정답 · Python</strong>
+            <pre id="referenceCode"></pre>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="compare">비교</button>
+          <button id="clear">다시 쓰기</button>
+          <span id="grade" hidden><button data-grade="known">외움</button> <button data-grade="again">다시</button></span>
+        </div>
+        <p id="assessment" role="status"></p>
+      </div>
+    </section>
+    <section id="patterns" aria-label="패턴 카드" hidden></section>
+    <template id="patternCard">
+      <details class="card">
+        <summary>
+          <span class="cardHead"><span class="cardTitle"></span><span class="badge"></span></span>
+          <span class="caption"></span>
+        </summary>
+        <div class="reading">
+          <div class="trace">
+            <div>
+              <div class="scene"></div>
+              <div class="controls">
+                <button data-command="play">재생</button>
+                <button data-command="back">한 단계 뒤로</button>
+                <button data-command="forward">한 단계 앞으로</button>
+                <button data-command="reset">처음부터</button>
+                <span class="counter"></span>
+              </div>
+            </div>
+            <div><h3>Pseudocode</h3><ol class="pseudo"></ol></div>
+          </div>
+          <h3>Python</h3>
+          <pre class="code"></pre>
+          <p class="cost"></p>
+          <p class="mistake"></p>
+          <div class="related"></div>
+          <button class="practice">백지 쓰기</button>
+        </div>
+      </details>
+    </template>
+  </main>
+  <script>/* scripts */</script>
+</body>
+</html>

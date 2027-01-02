@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSA 하루 리뷰 · Robot Everything</title>
+  <style>@font-face {
+  font-family: Geist;
+  src: url('../Robot_Learning_Paper_Notebooks/assets/fonts/geist-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url('../Robot_Learning_Paper_Notebooks/assets/fonts/geist-mono-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #17191e;
+  --paper: #f6f5ef;
+  --line: #34363a;
+  font: 15px/1.5 Geist, "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {box-sizing:border-box}
+body, h1, h2, p {margin:0}
+body {word-break:keep-all}
+main {max-width:1260px;margin:auto;padding:30px clamp(14px,2.8vw,32px)}
+button, input, select, textarea {font:inherit;color:inherit}
+button, select {cursor:pointer}
+button {border:0;background:none;padding:0;font-weight:700}
+button, a, select, input {touch-action:manipulation}
+:focus-visible {outline:3px solid #2668e5;outline-offset:3px}
+[hidden] {display:none!important}
+header,.tools, nav, .search, .controls, .readerHead, .related, footer {
+  display:flex;align-items:center;gap:10px;
+}
+header {justify-content:space-between;gap:18px;flex-wrap:wrap}
+h1 {font-size:clamp(33px,4.3vw,55px);font-weight:900;letter-spacing:-.058em;line-height:1.2}
+mark {color:inherit;background:#fbdac8;padding:0 .12em .02em;border-radius:7px}
+.tools {gap:12px}
+.papers {color:var(--ink);text-decoration:none;font-size:14px;font-weight:750;padding:7px 3px;white-space:nowrap}
+.papers:hover {text-decoration:underline}
+.paperList {max-width:820px}
+.paperList header {margin-bottom:24px}
+.paperList article {padding:18px 20px;background:white;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.paperList h2 a {color:var(--ink)}
+.paperList article p {margin-top:8px}
+#sections {gap:2px;border:1px solid #bcbdb8;border-radius:9px;padding:3px;background:#fff}
+#sections button {border-radius:6px;font-size:14px;padding:6px 13px}
+#sections button[aria-pressed=true], #save[aria-pressed=true] {background:var(--ink);color:white}
+.search,.control {height:41px;border:1px solid #bcbdb8;background:white;border-radius:9px}
+.search {padding:0 13px;gap:10px;width:190px}
+.search:focus-within {border-color:var(--ink)}
+.search input {min-width:0;width:100%;outline:0;border:0;background:transparent;font-size:14px}
+.magnify {position:relative;flex:none;width:13px;height:13px;border:2px solid;border-radius:50%;margin:0 2px 2px 0}
+.magnify::after {content:"";position:absolute;top:10px;left:9px;width:6px;height:2px;background:currentColor;transform:rotate(45deg)}
+.control {width:41px;display:grid;place-items:center}
+.pause {display:block;width:12px;height:15px;border-inline:4px solid var(--ink)}
+.resume {width:0;height:0;border-block:8px solid transparent;border-left:13px solid;margin-left:3px}
+#filters {margin:15px 0 14px;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
+#filters button, #filters a {font-size:14px;display:flex;align-items:center;gap:7px;color:#484b51;min-height:31px;border-bottom:2px solid transparent;font-weight:700;text-decoration:none}
+#filters button[aria-pressed=true] {border-color:var(--ink);color:var(--ink)}
+.swatch {display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--accent)}
+#cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card {
+  background:white;border:1.4px solid var(--line);border-radius:11px;overflow:hidden;
+  text-align:left;min-width:0;transition:box-shadow .15s;
+}
+.card summary {
+  display:grid;grid-template-rows:auto 1fr auto;
+  height:100%;cursor:pointer;list-style:none;
+}
+.card summary::-webkit-details-marker {display:none}
+.card summary:focus-visible {outline-offset:-4px}
+.card[open] summary {height:auto}
+.card .reading {padding:16px;border-top:1px solid #ddd;font-size:14px}
+.card .reading a {display:inline-block;margin-top:14px}
+.reading {font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.reading p {margin-top:7px}
+.reading h3 {font-size:16px;letter-spacing:-.02em;margin:20px 0 6px;line-height:1.4}
+.reading h3::before {content:"";display:inline-block;width:4px;height:15px;margin-right:8px;background:var(--accent);vertical-align:-1px;border-radius:2px}
+.formula {background:var(--tint);font:550 17px/1.8 "Cambria Math","STIX Two Math","DejaVu Serif","Noto Sans CJK KR",serif;overflow-wrap:anywhere;white-space:pre-line;padding:10px 14px;margin:9px 0 10px;border-radius:7px}
+.formula sub,.formula sup {font-size:.74em;line-height:0}
+.card .formula {font-size:15px}
+.card:hover {box-shadow:0 3px 0 #22232a25;border-color:#111}
+.cardHead {
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  padding:7px 11px;background:var(--tint);border-bottom:1.2px solid var(--line);
+}
+.cardTitle {font-size:clamp(16px,1.5vw,19.5px);font-weight:830;line-height:1.16;letter-spacing:-.035em}
+.badge {
+  background:var(--accent);color:white;border-radius:5px;white-space:nowrap;
+  font-size:11px;font-weight:800;padding:3px 7px;line-height:1.4;
+}
+.picture {display:block;position:relative;align-self:center}
+.picture img {display:block;width:100%;height:auto}
+.card canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.card canvas.painted {opacity:1}
+.caption {
+  font-size:clamp(13px,1.1vw,14px);line-height:1.5;letter-spacing:-.018em;
+  text-align:center;font-weight:650;padding:8px 13px 10px;
+  border-top:1px dashed #c6c6c3;min-height:calc(3em + 19px);
+}
+footer,.related {flex-wrap:wrap;gap:10px 20px}
+footer {margin:26px 0 6px;font-size:13px}
+a {color:#464a52;text-underline-offset:4px}
+a:hover {color:var(--ink)}
+#empty {padding:70px 0;text-align:center;color:#50545a}
+dialog {
+  border:1.5px solid var(--ink);padding:0;border-radius:16px;
+  width:min(680px,calc(100% - 28px));max-height:90dvh;background:white;color:var(--ink);
+  overscroll-behavior:contain;
+}
+dialog::backdrop {background:#1718207a}
+body:has(dialog[open]) {overflow:hidden}
+.readerHead {position:sticky;top:0;background:var(--tint);padding:11px 18px;border-bottom:1px solid var(--ink);z-index:1}
+h2 {margin-right:auto;font-size:clamp(19px,3vw,25px);line-height:1.2;letter-spacing:-.04em;font-weight:830}
+#close {font-size:29px;font-weight:400;line-height:1;padding:2px 7px}
+.content {padding:12px 24px 24px}
+#scene {display:block;width:100%;aspect-ratio:2.5}
+.controls {flex-wrap:wrap;gap:7px;padding:10px 0 15px;border-bottom:1px dashed #c1c4c6}
+.controls button,select,#save {font-size:13px;padding:6px 10px;border:1px solid #c7cad0;background:white;border-radius:7px;font-weight:680;white-space:nowrap}
+#gif {margin-left:auto;background:#22242a;color:white;border-color:#22242a}
+button:disabled {cursor:progress;opacity:.6}
+#summary {font-weight:730;font-size:17px;line-height:1.55;margin-top:16px}
+.related {margin:16px 0 20px;font-size:13px}
+#extra iframe {display:block;width:min(100%,420px);aspect-ratio:1;border:0;margin:0 auto 20px}
+.note {display:block;font-size:14px;font-weight:750}
+#status {font-size:12px;font-weight:500;margin-left:6px;color:#555a63}
+textarea {display:block;margin-top:6px;width:100%;padding:10px 12px;font-size:15px;line-height:1.6;border:1px solid #c7cad0;border-radius:8px;resize:vertical;font-weight:400}
+@media (max-width:1050px) {
+  main {padding-top:23px}
+  .tools {gap:8px}
+  .search {width:158px}
+  #cards {gap:9px}
+  .cardHead {padding:8px}
+  .cardTitle {font-size:16px}
+  .badge {font-size:10px;padding:3px 5px}
+  .caption {padding:8px 9px}
+}
+@media (max-width:870px) {
+  #cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  header {gap:13px}
+  .cardTitle {font-size:18px}
+  .caption {font-size:14px}
+  #filters {margin:12px 0;gap:4px 18px}
+  .search {flex:1;min-width:100px}
+}
+@media (max-width:620px) {
+  main {padding:18px 12px}
+  #cards {grid-template-columns:1fr;gap:11px}
+  .tools {width:100%;gap:7px;flex-wrap:wrap}
+  #sections button {padding:6px 9px;font-size:13px}
+  .search {padding:0 9px}
+  .control {width:37px}
+  .papers {font-size:13px}
+  .cardHead {padding:8px 11px}
+  .badge {font-size:11px;padding:3px 7px}
+  .caption {min-height:0;padding:9px 12px}
+  #filters {gap:3px 14px}
+  #filters button {font-size:13px;gap:5px}
+  .swatch {width:9px;height:9px}
+  .content {padding:10px 15px 20px}
+  .readerHead {padding:10px 13px}
+  #summary {font-size:16px}
+  .formula {font-size:15px;padding:9px 11px}
+  .controls button,select {font-size:12px;padding:6px}
+  #gif {margin-left:0}
+}
+@media print {
+  .tools,dialog,footer {display:none}
+  main {padding:0}
+  #cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card {break-inside:avoid}
+  * {print-color-adjust:exact}
+}
+
+.dsa {max-width:1080px; --accent:#315fd4; --tint:#e1e9fc}
+.dsa nav,.dsa .cardHead {flex-wrap:wrap}
+.dsa h1 {font-size:clamp(30px,4vw,46px)}
+.dsa .cardHead {padding:12px 16px}
+.dsa .reading {font-size:15px;line-height:1.6}
+.dsa .controls {padding:12px 0 0;border:0}
+.dsa .controls button,.practice,#due button,#choices button,#modes button {
+  border:1px solid #b9bbb9;border-radius:7px;padding:8px 12px;
+  font-size:14px;font-weight:700;background:white;color:var(--ink)
+}
+.dsa button:hover:not(:disabled) {border-color:var(--ink)}
+.dsa button:disabled {cursor:default;opacity:.5}
+#review {margin:24px 0 18px}
+#review h2 {font-size:19px}
+#due {display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;color:#484b51}
+#storage {color:#923915}
+#modes {gap:8px;margin-bottom:18px}
+#modes button[aria-pressed=true],#next,#compare,.practice {background:var(--ink);color:white;border-color:var(--ink)}
+#progress {font:650 14px Geist,sans-serif}
+#question {font-size:clamp(18px,2.5vw,24px);font-weight:760;line-height:1.45;margin:4px 0 20px}
+#choices {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#choices button {min-height:46px;line-height:1.3;overflow-wrap:anywhere}
+#choices .correct {background:#e0f3e7;color:#145b39;border-color:#178453;opacity:1}
+#choices .incorrect {background:#fce5da;color:#8b3211;border-color:#d94b19;opacity:1}
+#feedback {margin-top:16px;padding:14px 16px;background:var(--paper);border-radius:8px}
+#answer {font-size:17px}
+#pair,#retry {font-size:14px;color:#484b51}
+#write select {max-width:100%;min-width:0}
+#outline {font-weight:650;margin:0 0 14px}
+#editors,.trace {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#editors:has([hidden]) {grid-template-columns:minmax(0,1fr)}
+#editors label {font-weight:700;min-width:0}
+.dsa textarea,.dsa pre {font:14px/1.6 "Geist Mono",monospace;tab-size:4;white-space:pre;overflow:auto;background:#f8f8f6}
+.dsa textarea,#referenceCode {height:clamp(300px,50vh,500px);margin:6px 0 0;padding:12px;border:1px solid #c7cad0;border-radius:8px}
+#referenceCode span {display:block;width:max-content;min-width:100%;min-height:1.6em}
+#referenceCode .changed {background:#fbdac8}
+#referenceCode .added {background:#e1e9fc}
+#patterns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#patterns details[open] {grid-column:1/-1;align-self:start}
+#patterns summary {grid-template-rows:auto 1fr}
+#patterns .caption {text-align:left;border:0;min-height:0;padding:14px}
+#patterns h3 {margin:0 0 8px}
+#patterns .code {margin:0 0 14px;border-radius:8px;padding:12px}
+#patterns .related a {margin:0}
+.trace {margin-bottom:18px}
+.scene {background:#f6f5ef;border-radius:9px;padding:14px;min-height:180px;font:14px/1.6 "Geist Mono",monospace}
+.scene div {display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;align-items:center}
+.scene b {color:#555d68;font-size:13px;min-width:64px}
+.scene span {border:1px solid #c4c7cb;background:white;border-radius:5px;padding:3px 7px}
+.scene .active {background:var(--accent);color:white;border-color:var(--accent)}
+.scene .grid-state {display:grid;text-align:center}
+.scene .visited {background:#e0f3e7;border-color:#178453}
+.scene .output {font-weight:700;color:#14663f}
+.pseudo {margin:0;padding:0;list-style:none;font-size:14px}
+.pseudo li {padding:3px 9px;border-left:3px solid transparent}
+.pseudo .current {background:var(--tint);border-color:var(--accent);font-weight:750}
+.counter {font-size:13px;color:#45494f}
+@media(max-width:760px) {
+  #choices {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #patterns,.trace,#editors {grid-template-columns:minmax(0,1fr)}
+  .dsa .reading {padding:12px}
+  .dsa button,#modes button,#choices button {font-size:13px;padding:8px}
+  .dsa textarea,.dsa pre {font-size:13px}
+  #modes {gap:5px}
+  #modes button {padding:8px 6px}
+  .dsa .controls button {padding:7px}
+  .scene {padding:10px}
+}
+</style>
+</head>
+<body>
+  <main class="dsa">
+    <header>
+      <h1>DSA <mark>하루 리뷰</mark></h1>
+      <nav aria-label="사이트 메뉴">
+        <a class="papers" href="../index.html">개념 노트</a>
+        <a class="papers" href="../lab/index.html">실습</a>
+        <a class="papers" href="../notes/index.html">논문</a>
+        <a class="papers" href="../resume/index.html">레쥬메</a>
+        <a class="papers" href="./" aria-current="page">DSA</a>
+      </nav>
+    </header>
+    <section id="review" aria-labelledby="reviewTitle">
+      <h2 id="reviewTitle">오늘 다시 볼 것</h2>
+      <div id="due"></div>
+      <p id="storage" role="status"></p>
+    </section>
+    <nav id="modes" aria-label="연습 방식">
+      <button data-mode="quiz" aria-pressed="true">신호 맞히기</button>
+      <button data-mode="write" aria-pressed="false">코드 백지 쓰기</button>
+      <button data-mode="patterns" aria-pressed="false">패턴 카드 14개</button>
+    </nav>
+    <section id="quiz" class="card">
+      <div class="cardHead"><h2 class="cardTitle">신호 맞히기</h2><span id="progress"></span></div>
+      <div class="reading">
+        <p id="question" tabindex="-1"></p>
+        <div id="choices" aria-label="패턴 선택"></div>
+        <div id="feedback" role="status" hidden>
+          <strong id="answer"></strong>
+          <p id="reason"></p>
+          <p id="pair"></p>
+          <p id="retry"></p>
+        </div>
+        <div class="controls">
+          <button id="next" hidden>다음 문제</button>
+          <button id="restart" hidden>새로 섞기</button>
+        </div>
+      </div>
+    </section>
+    <section id="write" class="card" hidden>
+      <div class="cardHead">
+        <h2 class="cardTitle">코드 백지 쓰기</h2>
+        <select id="pattern" aria-label="연습할 패턴"></select>
+      </div>
+      <div class="reading">
+        <p id="outline"></p>
+        <div id="editors">
+          <label>내 코드
+            <textarea id="draft" aria-label="내 코드" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" placeholder="Python 코드를 입력하세요"></textarea>
+          </label>
+          <div id="solution" hidden>
+            <strong>정답 · Python</strong>
+            <pre id="referenceCode"></pre>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="compare">비교</button>
+          <button id="clear">다시 쓰기</button>
+          <span id="grade" hidden><button data-grade="known">외움</button> <button data-grade="again">다시</button></span>
+        </div>
+        <p id="assessment" role="status"></p>
+      </div>
+    </section>
+    <section id="patterns" aria-label="패턴 카드" hidden></section>
+    <template id="patternCard">
+      <details class="card">
+        <summary>
+          <span class="cardHead"><span class="cardTitle"></span><span class="badge"></span></span>
+          <span class="caption"></span>
+        </summary>
+        <div class="reading">
+          <div class="trace">
+            <div>
+              <div class="scene"></div>
+              <div class="controls">
+                <button data-command="play">재생</button>
+                <button data-command="back">한 단계 뒤로</button>
+                <button data-command="forward">한 단계 앞으로</button>
+                <button data-command="reset">처음부터</button>
+                <span class="counter"></span>
+              </div>
+            </div>
+            <div><h3>Pseudocode</h3><ol class="pseudo"></ol></div>
+          </div>
+          <h3>Python</h3>
+          <pre class="code"></pre>
+          <p class="cost"></p>
+          <p class="mistake"></p>
+          <div class="related"></div>
+          <button class="practice">백지 쓰기</button>
+        </div>
+      </details>
+    </template>
+  </main>
+  <script>const reviewData = {
+  "patterns": [
+    {
+      "id": "hash",
+      "name": "Hash map",
+      "signal": "쌍 찾기, 본 적 있는지, 개수 세기, 묶기",
+      "outline": "짝이 이미 있는지 먼저 보고, 없으면 나를 저장한다",
+      "cost": "시간 O(n), 공간 O(n)",
+      "mistake": "저장을 먼저 하면 자기 자신과 짝이 된다",
+      "links": [
+        [
+          "Two Sum (1)",
+          "two-sum"
+        ],
+        [
+          "Group Anagrams (49)",
+          "group-anagrams"
+        ],
+        [
+          "Subarray Sum Equals K (560)",
+          "subarray-sum-equals-k"
+        ]
+      ],
+      "code": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n    return []",
+      "pseudo": {
+        "2": "기록 비우기",
+        "3": "값과 인덱스 순회",
+        "4": "필요한 짝이 기록에 있나?",
+        "5": "두 인덱스 반환",
+        "6": "지금 값을 기록",
+        "7": "빈 배열 반환"
+      }
+    },
+    {
+      "id": "two",
+      "name": "Two pointers",
+      "signal": "정렬된 배열에서 쌍 찾기, 양 끝에서 좁히기, 제자리 처리",
+      "outline": "합이 작으면 왼쪽을 올리고, 크면 오른쪽을 내린다",
+      "cost": "시간 O(n), 공간 O(1). 정렬이 필요하면 O(n log n)",
+      "mistake": "정렬되지 않은 배열에 그대로 쓰는 것",
+      "links": [
+        [
+          "Two Sum II (167)",
+          "two-sum-ii"
+        ],
+        [
+          "3Sum (15)",
+          "3sum"
+        ],
+        [
+          "Container With Most Water (11)",
+          "container-with-most-water"
+        ]
+      ],
+      "code": "def two_sum_sorted(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []",
+      "pseudo": {
+        "2": "양 끝에 포인터 두기",
+        "3": "왼쪽이 오른쪽보다 앞인가?",
+        "4": "두 값 더하기",
+        "5": "목표와 같나?",
+        "6": "두 인덱스 반환",
+        "7": "합이 더 작나?",
+        "8": "왼쪽을 한 칸 이동",
+        "9": "그 외에는",
+        "10": "오른쪽을 한 칸 이동",
+        "11": "빈 배열 반환"
+      }
+    },
+    {
+      "id": "window",
+      "name": "Sliding window",
+      "signal": "연속된 구간(substring, subarray)의 최대 또는 최소 길이",
+      "outline": "오른쪽을 넣고, 조건이 깨진 동안 왼쪽을 빼고, 답을 갱신한다",
+      "cost": "시간 O(n), 공간 O(k)",
+      "mistake": "음수가 있는 배열의 구간 합에는 쓸 수 없다. 그때는 prefix sum과 hash map을 쓴다",
+      "links": [
+        [
+          "Longest Substring Without Repeating Characters (3)",
+          "longest-substring-without-repeating-characters"
+        ],
+        [
+          "Minimum Size Subarray Sum (209)",
+          "minimum-size-subarray-sum"
+        ]
+      ],
+      "code": "def longest_unique(s):\n    window = set()\n    left = best = 0\n    for right, ch in enumerate(s):\n        while ch in window:\n            window.remove(s[left])\n            left += 1\n        window.add(ch)\n        best = max(best, right - left + 1)\n    return best",
+      "pseudo": {
+        "2": "집합 비우기",
+        "3": "왼쪽과 최댓값 초기화",
+        "4": "오른쪽 문자 순회",
+        "5": "문자가 이미 있나?",
+        "6": "왼쪽 문자 제거",
+        "7": "왼쪽 한 칸 이동",
+        "8": "새 문자 추가",
+        "9": "최대 길이 갱신",
+        "10": "최대 길이 반환"
+      }
+    },
+    {
+      "id": "stack",
+      "name": "Monotonic stack",
+      "signal": "다음으로 큰 값, 며칠 뒤, 가장 가까운 것. 괄호 짝 맞추기는 일반 stack",
+      "outline": "새 값이 stack 맨 위보다 크면 꺼내면서 답을 채우고, 나를 넣는다",
+      "cost": "시간 O(n), 공간 O(n). 각 원소는 한 번 들어가고 한 번 나온다",
+      "mistake": "값 대신 인덱스를 저장해야 거리를 구할 수 있다",
+      "links": [
+        [
+          "Valid Parentheses (20)",
+          "valid-parentheses"
+        ],
+        [
+          "Daily Temperatures (739)",
+          "daily-temperatures"
+        ]
+      ],
+      "code": "def days_until_warmer(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] < t:\n            j = stack.pop()\n            answer[j] = i - j\n        stack.append(i)\n    return answer",
+      "pseudo": {
+        "2": "답을 0으로 채우기",
+        "3": "스택 비우기",
+        "4": "날짜와 기온 순회",
+        "5": "스택 위보다 따뜻한가?",
+        "6": "이전 날짜 꺼내기",
+        "7": "날짜 차이 기록",
+        "8": "오늘 인덱스 넣기",
+        "9": "답 반환"
+      }
+    },
+    {
+      "id": "binary",
+      "name": "Binary search",
+      "signal": "정렬됨, O(log n), \"조건을 만족하는 최소값\"",
+      "outline": "조건이 참이면 right = mid, 거짓이면 left = mid + 1",
+      "cost": "시간 O(log n), 공간 O(1)",
+      "mistake": "left < right와 right = mid를 한 쌍으로 외운다. left <= right와 섞으면 무한 루프가 된다",
+      "links": [
+        [
+          "Binary Search (704)",
+          "binary-search"
+        ],
+        [
+          "Search in Rotated Sorted Array (33)",
+          "search-in-rotated-sorted-array"
+        ],
+        [
+          "Koko Eating Bananas (875)",
+          "koko-eating-bananas"
+        ]
+      ],
+      "code": "def first_at_least(nums, target):\n    left, right = 0, len(nums)\n    while left < right:\n        mid = (left + right) // 2\n        if nums[mid] >= target:\n            right = mid\n        else:\n            left = mid + 1\n    return left",
+      "pseudo": {
+        "2": "왼쪽 0, 오른쪽 배열 길이",
+        "3": "왼쪽이 오른쪽보다 앞인가?",
+        "4": "중간 인덱스 계산",
+        "5": "중간 값이 목표 이상인가?",
+        "6": "오른쪽을 중간으로",
+        "7": "그 외에는",
+        "8": "왼쪽을 중간 다음으로",
+        "9": "왼쪽 인덱스 반환"
+      }
+    },
+    {
+      "id": "heap",
+      "name": "Heap",
+      "signal": "가장 큰 K개, K번째, 계속 들어오는 데이터, 실시간 중앙값",
+      "outline": "크기 K인 min-heap을 유지한다. 넘치면 가장 작은 것을 버린다",
+      "cost": "시간 O(n log k), 공간 O(k)",
+      "mistake": "가장 큰 K개에는 min-heap을 쓴다. Python의 heapq 기본 동작은 min-heap이다",
+      "links": [
+        [
+          "Kth Largest Element (215)",
+          "kth-largest-element-in-an-array"
+        ],
+        [
+          "Top K Frequent Elements (347)",
+          "top-k-frequent-elements"
+        ],
+        [
+          "Find Median from Data Stream (295)",
+          "find-median-from-data-stream"
+        ]
+      ],
+      "code": "import heapq\n\ndef kth_largest(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]",
+      "pseudo": {
+        "4": "최소 힙 비우기",
+        "5": "값 순회",
+        "6": "힙에 넣기",
+        "7": "크기가 K를 넘나?",
+        "8": "최솟값 버리기",
+        "9": "힙의 최솟값 반환"
+      }
+    },
+    {
+      "id": "list",
+      "name": "Linked list",
+      "signal": "뒤집기, 순환 찾기, 중간 찾기",
+      "outline": "다음을 저장하고, 방향을 뒤집고, 둘 다 한 칸 간다",
+      "cost": "시간 O(n), 공간 O(1)",
+      "mistake": "다음 노드를 저장하기 전에 연결을 끊는 것. 반환값은 head가 아니라 prev",
+      "links": [
+        [
+          "Reverse Linked List (206)",
+          "reverse-linked-list"
+        ],
+        [
+          "Linked List Cycle (141)",
+          "linked-list-cycle"
+        ]
+      ],
+      "code": "def reverse_list(head):\n    prev, cur = None, head\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return prev\n\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False",
+      "pseudo": {
+        "2": "이전은 없음, 현재는 머리",
+        "3": "현재 노드가 있나?",
+        "4": "다음 노드 저장",
+        "5": "이전 노드로 연결",
+        "6": "이전을 현재로",
+        "7": "현재를 다음으로",
+        "8": "이전 노드 반환",
+        "11": "두 포인터를 머리에 놓기",
+        "12": "빠른 포인터가 두 칸 갈 수 있나?",
+        "13": "느린 포인터 한 칸 이동",
+        "14": "빠른 포인터 두 칸 이동",
+        "15": "같은 노드인가?",
+        "16": "순환 있음 반환",
+        "17": "순환 없음 반환"
+      }
+    },
+    {
+      "id": "tree",
+      "name": "Tree DFS",
+      "signal": "깊이, 경로, 공통 조상, 아래 답을 모아 위 답을 만드는 문제",
+      "outline": "빈 노드를 처리하고, 왼쪽과 오른쪽에 묻고, 둘을 합쳐 반환한다",
+      "cost": "시간 O(n), 공간 O(h)",
+      "mistake": "빈 노드 처리를 빠뜨리는 것. 한쪽으로 치우친 트리에서는 h가 n이 된다",
+      "links": [
+        [
+          "Maximum Depth (104)",
+          "maximum-depth-of-binary-tree"
+        ],
+        [
+          "Lowest Common Ancestor (236)",
+          "lowest-common-ancestor-of-a-binary-tree"
+        ],
+        [
+          "Validate BST (98)",
+          "validate-bst"
+        ]
+      ],
+      "code": "def max_depth(root):\n    if not root:\n        return 0\n    return 1 + max(max_depth(root.left), max_depth(root.right))\n\ndef lowest_common_ancestor(root, p, q):\n    if not root or root is p or root is q:\n        return root\n    left = lowest_common_ancestor(root.left, p, q)\n    right = lowest_common_ancestor(root.right, p, q)\n    if left and right:\n        return root\n    return left or right",
+      "pseudo": {
+        "2": "빈 노드인가?",
+        "3": "깊이 0 반환",
+        "4": "양쪽 깊이 중 큰 값에 1 더해 반환",
+        "7": "비었거나 p 또는 q인가?",
+        "8": "현재 노드 반환",
+        "9": "왼쪽에서 찾기",
+        "10": "오른쪽에서 찾기",
+        "11": "양쪽에서 찾았나?",
+        "12": "현재 노드 반환",
+        "13": "찾은 쪽 반환"
+      }
+    },
+    {
+      "id": "bfs",
+      "name": "BFS",
+      "signal": "최소 이동 횟수, 층별 탐색, 동시에 퍼지는 것 (간선 비용이 모두 같을 때)",
+      "outline": "시작점을 queue에 넣고 방문 표시한다. 꺼내고, 이웃을 표시하고, 넣는다",
+      "cost": "시간 O(행 × 열), 공간 O(행 × 열)",
+      "mistake": "방문 표시는 꺼낼 때가 아니라 넣을 때 한다",
+      "links": [
+        [
+          "Binary Tree Level Order Traversal (102)",
+          "binary-tree-level-order-traversal"
+        ],
+        [
+          "Rotting Oranges (994)",
+          "rotting-oranges"
+        ],
+        [
+          "Shortest Path in Binary Matrix (1091)",
+          "shortest-path-in-binary-matrix"
+        ]
+      ],
+      "code": "from collections import deque\n\ndef shortest_path(grid, start, goal):\n    rows, cols = len(grid), len(grid[0])\n    queue = deque([(start[0], start[1], 0)])\n    seen = {start}\n    while queue:\n        r, c, steps = queue.popleft()\n        if (r, c) == goal:\n            return steps\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and (nr, nc) not in seen:\n                seen.add((nr, nc))\n                queue.append((nr, nc, steps + 1))\n    return -1",
+      "pseudo": {
+        "4": "행과 열 확인",
+        "5": "시작점을 거리 0으로 넣기",
+        "6": "시작점 방문 표시",
+        "7": "큐가 비어 있지 않나?",
+        "8": "맨 앞 위치와 거리 꺼내기",
+        "9": "목표인가?",
+        "10": "거리 반환",
+        "11": "네 방향 순회",
+        "12": "이웃 좌표 계산",
+        "13": "범위 안의 미방문 통로인가?",
+        "14": "방문 표시",
+        "15": "거리에 1을 더해 넣기",
+        "16": "−1 반환"
+      }
+    },
+    {
+      "id": "dfs",
+      "name": "Graph DFS",
+      "signal": "연결된 덩어리 개수, 영역 크기, 도달 가능한지",
+      "outline": "범위 밖이거나 이미 본 곳이면 멈춘다. 표시하고 네 방향으로 간다",
+      "cost": "시간 O(행 × 열), 공간 O(행 × 열)",
+      "mistake": "최단 거리 문제에 DFS를 쓰는 것. 표시하기 전에 재귀 호출하는 것",
+      "links": [
+        [
+          "Number of Islands (200)",
+          "number-of-islands"
+        ],
+        [
+          "Max Area of Island (695)",
+          "max-area-of-island"
+        ]
+      ],
+      "code": "def count_islands(grid):\n    rows, cols = len(grid), len(grid[0])\n\n    def sink(r, c):\n        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != \"1\":\n            return\n        grid[r][c] = \"0\"\n        sink(r + 1, c)\n        sink(r - 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                count += 1\n                sink(r, c)\n    return count",
+      "pseudo": {
+        "2": "행과 열 확인",
+        "5": "범위 밖이거나 땅이 아닌가?",
+        "6": "호출 종료",
+        "7": "현재 땅을 물로 바꾸기",
+        "8": "아래로 재귀",
+        "9": "위로 재귀",
+        "10": "오른쪽으로 재귀",
+        "11": "왼쪽으로 재귀",
+        "13": "섬 개수 초기화",
+        "14": "행 순회",
+        "15": "열 순회",
+        "16": "땅인가?",
+        "17": "섬 개수 증가",
+        "18": "연결된 땅 지우기",
+        "19": "섬 개수 반환"
+      }
+    },
+    {
+      "id": "topo",
+      "name": "Topological sort",
+      "signal": "선행 조건, 의존 관계, 실행 순서, 방향 그래프의 순환 확인",
+      "outline": "들어오는 간선이 0인 것부터 꺼내고, 이웃의 수를 하나 줄이고, 0이 되면 넣는다",
+      "cost": "시간 O(V + E), 공간 O(V + E)",
+      "mistake": "결과 길이가 n보다 작으면 순환이 있다는 뜻이다. 간선 방향은 선행 과목 → 다음 과목",
+      "links": [
+        [
+          "Course Schedule (207)",
+          "course-schedule"
+        ],
+        [
+          "Course Schedule II (210)",
+          "course-schedule-ii"
+        ]
+      ],
+      "code": "from collections import deque\n\ndef course_order(n, prerequisites):\n    graph = [[] for _ in range(n)]\n    indegree = [0] * n\n    for course, before in prerequisites:\n        graph[before].append(course)\n        indegree[course] += 1\n    queue = deque(i for i in range(n) if indegree[i] == 0)\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nxt in graph[node]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0:\n                queue.append(nxt)\n    return order if len(order) == n else []",
+      "pseudo": {
+        "4": "인접 목록 만들기",
+        "5": "진입 차수를 0으로 초기화",
+        "6": "선행 조건 순회",
+        "7": "선행 과목에서 다음 과목으로 연결",
+        "8": "다음 과목의 진입 차수 증가",
+        "9": "진입 차수 0인 과목 넣기",
+        "10": "순서 목록 비우기",
+        "11": "큐가 비어 있지 않나?",
+        "12": "맨 앞 과목 꺼내기",
+        "13": "순서에 추가",
+        "14": "다음 과목 순회",
+        "15": "진입 차수 감소",
+        "16": "0이 되었나?",
+        "17": "큐에 넣기",
+        "18": "모두 처리했으면 순서, 아니면 빈 배열 반환"
+      }
+    },
+    {
+      "id": "intervals",
+      "name": "Intervals",
+      "signal": "시작과 끝이 있는 구간, 회의 시간, 겹침",
+      "outline": "시작으로 정렬한다. 마지막 구간과 겹치면 끝을 늘리고, 아니면 추가한다",
+      "cost": "시간 O(n log n), 공간 O(n)",
+      "mistake": "끝을 새 구간의 끝으로 덮어쓰는 것. 반드시 max를 쓴다",
+      "links": [
+        [
+          "Merge Intervals (56)",
+          "merge-intervals"
+        ],
+        [
+          "Non-overlapping Intervals (435)",
+          "non-overlapping-intervals"
+        ]
+      ],
+      "code": "def merge_intervals(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged",
+      "pseudo": {
+        "2": "결과 비우기",
+        "3": "시작 순으로 구간 순회",
+        "4": "마지막 구간과 겹치나?",
+        "5": "더 먼 끝으로 확장",
+        "6": "그 외에는",
+        "7": "새 구간 추가",
+        "8": "합친 구간 반환"
+      }
+    },
+    {
+      "id": "backtrack",
+      "name": "Backtracking",
+      "signal": "모든 조합, 모든 순열, 모든 부분집합을 **나열**하기. 보통 n이 작다",
+      "outline": "고르고, 더 깊이 가고, 되돌린다",
+      "cost": "부분집합 O(n × 2^n), 순열 O(n × n!)",
+      "mistake": "path를 그대로 저장하면 나중에 바뀐다. path[:]로 복사한다",
+      "links": [
+        [
+          "Subsets (78)",
+          "subsets"
+        ],
+        [
+          "Permutations (46)",
+          "permutations"
+        ],
+        [
+          "Combination Sum (39)",
+          "combination-sum"
+        ]
+      ],
+      "code": "def subsets(nums):\n    result, path = [], []\n\n    def explore(start):\n        result.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            explore(i + 1)\n            path.pop()\n\n    explore(0)\n    return result",
+      "pseudo": {
+        "2": "결과와 경로 비우기",
+        "5": "현재 경로의 복사본 저장",
+        "6": "시작 인덱스부터 순회",
+        "7": "값 선택",
+        "8": "다음 인덱스부터 재귀",
+        "9": "선택 취소",
+        "11": "인덱스 0에서 시작",
+        "12": "부분집합 반환"
+      }
+    },
+    {
+      "id": "dp",
+      "name": "Dynamic programming (1D)",
+      "signal": "방법의 수, 최소 비용, 최대 이익. 같은 작은 문제가 반복된다",
+      "outline": "dp[i]의 뜻을 말로 정하고, 시작값을 넣고, 이전 답으로 다음 답을 채운다",
+      "cost": "시간 O(amount × 동전 수), 공간 O(amount)",
+      "mistake": "dp[0] = 0을 빠뜨리는 것. 동전 문제를 큰 동전부터 고르는 greedy로 푸는 것",
+      "links": [
+        [
+          "Climbing Stairs (70)",
+          "climbing-stairs"
+        ],
+        [
+          "House Robber (198)",
+          "house-robber"
+        ],
+        [
+          "Coin Change (322)",
+          "coin-change"
+        ]
+      ],
+      "code": "def coin_change(coins, amount):\n    dp = [0] + [float(\"inf\")] * amount\n    for a in range(1, amount + 1):\n        for coin in coins:\n            if coin <= a:\n                dp[a] = min(dp[a], dp[a - coin] + 1)\n    return dp[amount] if dp[amount] != float(\"inf\") else -1",
+      "pseudo": {
+        "2": "금액 0은 0, 나머지는 무한대",
+        "3": "금액 1부터 순회",
+        "4": "동전 순회",
+        "5": "현재 금액 이하인가?",
+        "6": "이전 최소 개수에 1을 더해 비교",
+        "7": "가능하면 최소 개수, 아니면 −1 반환"
+      }
+    }
+  ],
+  "pairs": [
+    [
+      "Hash map / Two pointers",
+      "정렬되어 있나? 정렬됨 → two pointers, 아니면 hash map"
+    ],
+    [
+      "Sliding window / Prefix sum + hash map",
+      "구간 합에 음수가 있나? 있으면 prefix sum"
+    ],
+    [
+      "BFS / DFS",
+      "최소 횟수를 묻나? 그렇다 → BFS, 연결 여부나 개수 → DFS"
+    ],
+    [
+      "Heap / 정렬",
+      "데이터가 계속 들어오거나 K가 작나? 그렇다 → heap"
+    ],
+    [
+      "Backtracking / DP",
+      "전부 나열하나, 개수나 최적값만 묻나? 나열 → backtracking, 숫자 하나 → DP"
+    ],
+    [
+      "DFS / Topological sort",
+      "순서나 선행 조건이 있나? 있으면 topological sort"
+    ]
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "text": "정렬되지 않은 배열에서 합이 target인 두 수의 위치",
+      "answer": "hash",
+      "why": "정렬이 안 됐고 위치가 필요하다",
+      "pair": 0
+    },
+    {
+      "id": 2,
+      "text": "정렬된 배열에서 합이 target인 두 수, 추가 메모리 없이",
+      "answer": "two",
+      "why": "정렬됨, O(1) 공간",
+      "pair": 0
+    },
+    {
+      "id": 3,
+      "text": "중복 문자가 없는 가장 긴 연속 부분 문자열",
+      "answer": "window",
+      "why": "연속 구간의 최대 길이",
+      "pair": 1
+    },
+    {
+      "id": 4,
+      "text": "음수가 섞인 배열에서 합이 k인 연속 구간의 개수",
+      "answer": "hash",
+      "why": "음수가 있어 window를 쓸 수 없다. prefix sum을 센다",
+      "pair": 1
+    },
+    {
+      "id": 5,
+      "text": "날마다 더 따뜻한 날까지 며칠 기다려야 하는지",
+      "answer": "stack",
+      "why": "다음으로 큰 값",
+      "pair": null
+    },
+    {
+      "id": 6,
+      "text": "여러 종류의 괄호가 올바르게 닫혔는지",
+      "answer": "stack",
+      "why": "가장 최근에 연 것과 짝을 맞춘다 (일반 stack)",
+      "pair": null
+    },
+    {
+      "id": 7,
+      "text": "제한 시간 안에 일을 끝내는 최소 속도",
+      "answer": "binary",
+      "why": "조건을 만족하는 최소값",
+      "pair": null
+    },
+    {
+      "id": 8,
+      "text": "정렬된 배열에서 target 이상인 첫 위치",
+      "answer": "binary",
+      "why": "정렬됨, 경계 찾기",
+      "pair": null
+    },
+    {
+      "id": 9,
+      "text": "숫자가 계속 들어올 때 현재 가장 큰 K개",
+      "answer": "heap",
+      "why": "스트림과 top-K",
+      "pair": 3
+    },
+    {
+      "id": 10,
+      "text": "연결 리스트에 순환이 있는지, O(1) 공간으로",
+      "answer": "list",
+      "why": "fast와 slow 포인터",
+      "pair": null
+    },
+    {
+      "id": 11,
+      "text": "이진 트리에서 두 노드의 가장 가까운 공통 조상",
+      "answer": "tree",
+      "why": "양쪽 답을 합쳐 올린다",
+      "pair": 2
+    },
+    {
+      "id": 12,
+      "text": "미로에서 출구까지 최소 칸 수",
+      "answer": "bfs",
+      "why": "비용이 같은 최단 거리",
+      "pair": 2
+    },
+    {
+      "id": 13,
+      "text": "썩은 오렌지가 퍼져 모두 썩는 데 걸리는 시간",
+      "answer": "bfs",
+      "why": "여러 곳에서 동시에 퍼진다",
+      "pair": 2
+    },
+    {
+      "id": 14,
+      "text": "지도에서 섬의 개수",
+      "answer": "dfs",
+      "why": "연결된 덩어리 개수",
+      "pair": 2
+    },
+    {
+      "id": 15,
+      "text": "선수 과목이 있을 때 모든 과목을 들을 수 있는지",
+      "answer": "topo",
+      "why": "의존 관계와 순환",
+      "pair": 5
+    },
+    {
+      "id": 16,
+      "text": "겹치는 회의 시간을 하나로 합치기",
+      "answer": "intervals",
+      "why": "시작으로 정렬해 합친다",
+      "pair": null
+    },
+    {
+      "id": 17,
+      "text": "주어진 숫자로 만들 수 있는 모든 부분집합",
+      "answer": "backtrack",
+      "why": "전부 나열",
+      "pair": 4
+    },
+    {
+      "id": 18,
+      "text": "금액을 만드는 데 필요한 최소 동전 수",
+      "answer": "dp",
+      "why": "최적값 하나, 작은 문제가 반복",
+      "pair": 4
+    },
+    {
+      "id": 19,
+      "text": "한 번에 1칸 또는 2칸씩 계단을 오르는 방법의 수",
+      "answer": "dp",
+      "why": "나열이 아니라 개수",
+      "pair": 4
+    },
+    {
+      "id": 20,
+      "text": "애너그램끼리 묶기",
+      "answer": "hash",
+      "why": "같은 key로 묶는다",
+      "pair": 0
+    }
+  ]
+}
+
+// Each trace stores a snapshot at the matching line in the supplied Python template.
+const examples = {
+  hash: [[3, 2, 4], 6],
+  two: [[1, 2, 4, 6, 9], 8],
+  window: ['abba'],
+  stack: [[73, 74, 71, 72, 76]],
+  binary: [[1, 3, 3, 6, 9], 3],
+  heap: [[4, 1, 7, 3, 6], 2],
+  list: [[1, 2, 3], 2],
+  tree: [{v: 1, left: {v: 2, left: {v: 4}, right: {v: 5}}, right: {v: 3}}, 4, 5],
+  bfs: [[[0, 1, 0], [0, 0, 0], [1, 1, 0]], [0, 0], [2, 2]],
+  dfs: [[['1', '1', '0'], ['0', '1', '0'], ['1', '0', '1']]],
+  topo: [4, [[1, 0], [2, 0], [3, 1], [3, 2]]],
+  intervals: [[[5, 7], [1, 4], [2, 3], [6, 9]]],
+  backtrack: [[1, 2, 3]],
+  dp: [[1, 3, 4], 6]
+}
+const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+
+function trace(id) {
+  const frames = []
+  const step = (line, state, result) => {
+    frames.push({line, state: structuredClone(state), result})
+    return result
+  }
+  const result = algorithms[id](step, ...structuredClone(examples[id]))
+  return {frames, result}
+}
+
+const algorithms = {
+  hash(step, nums, target) {
+    const seen = {}
+    step(2, {nums, target, seen})
+    for (const [i, x] of nums.entries()) {
+      const state = {nums, target, i, x, seen}
+      step(3, state)
+      step(4, {...state, 'target − x': target - x})
+      if (target - x in seen) return step(5, state, [seen[target - x], i])
+      seen[x] = i
+      step(6, state)
+    }
+    return step(7, {nums, seen}, [])
+  },
+  two(step, nums, target) {
+    let left = 0, right = nums.length - 1
+    const state = () => ({nums, target, left, right})
+    step(2, state())
+    while (left < right) {
+      step(3, state())
+      const total = nums[left] + nums[right]
+      step(4, {...state(), total})
+      step(5, {...state(), total})
+      if (total === target) return step(6, state(), [left, right])
+      step(7, {...state(), total})
+      if (total < target) {
+        left++
+        step(8, state())
+      } else {
+        right--
+        step(10, state())
+      }
+    }
+    return step(11, state(), [])
+  },
+  window(step, s) {
+    const window = new Set()
+    let left = 0, best = 0, right = 0
+    const state = () => ({s: [...s], left, right, window: [...window], best})
+    step(2, state())
+    step(3, state())
+    for (const ch of s) {
+      step(4, state())
+      while (window.has(ch)) {
+        step(5, state())
+        window.delete(s[left])
+        step(6, state())
+        left++
+        step(7, state())
+      }
+      window.add(ch)
+      step(8, state())
+      best = Math.max(best, right - left + 1)
+      step(9, state())
+      right++
+    }
+    return step(10, state(), best)
+  },
+  stack(step, temps) {
+    const answer = temps.map(() => 0), stack = []
+    step(2, {temps, answer})
+    step(3, {temps, answer, stack})
+    for (const [i, t] of temps.entries()) {
+      const state = {temps, i, stack, answer}
+      step(4, state)
+      while (stack.length && temps[stack.at(-1)] < t) {
+        step(5, state)
+        const j = stack.pop()
+        step(6, {...state, j})
+        answer[j] = i - j
+        step(7, {...state, j})
+      }
+      stack.push(i)
+      step(8, state)
+    }
+    return step(9, {temps, answer}, answer)
+  },
+  binary(step, nums, target) {
+    let left = 0, right = nums.length
+    const state = () => ({nums, target, left, right})
+    step(2, state())
+    while (left < right) {
+      step(3, state())
+      const mid = Math.floor((left + right) / 2)
+      step(4, {...state(), mid})
+      step(5, {...state(), mid})
+      if (nums[mid] >= target) {
+        right = mid
+        step(6, state())
+      } else {
+        left = mid + 1
+        step(8, state())
+      }
+    }
+    return step(9, state(), left)
+  },
+  heap(step, nums, k) {
+    const heap = []
+    step(4, {nums, k, heap})
+    for (const [i, x] of nums.entries()) {
+      const state = {nums, k, i, heap}
+      step(5, state)
+      heap.push(x)
+      let child = heap.length - 1
+      while (child > 0) {
+        const parent = Math.floor((child - 1) / 2)
+        if (heap[parent] <= heap[child]) break
+        ;[heap[parent], heap[child]] = [heap[child], heap[parent]]
+        child = parent
+      }
+      step(6, state)
+      step(7, state)
+      if (heap.length > k) {
+        const last = heap.pop()
+        heap[0] = last
+        let parent = 0
+        while (2 * parent + 1 < heap.length) {
+          const left = 2 * parent + 1, right = left + 1
+          const next = right < heap.length && heap[right] < heap[left] ? right : left
+          if (heap[parent] <= heap[next]) break
+          ;[heap[parent], heap[next]] = [heap[next], heap[parent]]
+          parent = next
+        }
+        step(8, state)
+      }
+    }
+    return step(9, {heap}, heap[0])
+  },
+  list(step, values, cycleStart) {
+    const nodes = values.map(value => ({value, next: null}))
+    nodes.forEach((node, i) => { node.next = nodes[i + 1] ?? null })
+    const links = () => nodes.map(n => n.value + ' → ' + (n.next?.value ?? '∅'))
+    let prev = null, cur = nodes[0]
+    const state = () => ({next: links(), prev: prev?.value, cur: cur?.value})
+    step(2, state())
+    while (cur) {
+      step(3, state())
+      const nxt = cur.next
+      step(4, {...state(), nxt: nxt?.value})
+      cur.next = prev
+      step(5, state())
+      prev = cur
+      step(6, state())
+      cur = nxt
+      step(7, state())
+    }
+    const reversed = []
+    for (let n = prev; n; n = n.next) reversed.push(n.value)
+    step(8, state(), reversed)
+    // Run the cycle template on a separate input.
+    nodes.forEach((node, i) => { node.next = nodes[i + 1] ?? nodes[cycleStart - 1] })
+    let slow = nodes[0], fast = nodes[0]
+    const cycle = () => ({next: links(), slow: slow?.value, fast: fast?.value})
+    step(11, cycle())
+    while (fast && fast.next) {
+      step(12, cycle())
+      slow = slow.next
+      step(13, cycle())
+      fast = fast.next.next
+      step(14, cycle())
+      step(15, cycle())
+      if (slow === fast) return [reversed, step(16, cycle(), true)]
+    }
+    return [reversed, step(17, cycle(), false)]
+  },
+  tree(step, root, p, q) {
+    const path = []
+    function depth(node) {
+      step(2, {path, node: node?.v})
+      if (!node) return step(3, {path}, 0)
+      path.push(node.v)
+      const left = depth(node.left), right = depth(node.right)
+      step(4, {path, left, right}, 1 + Math.max(left, right))
+      path.pop()
+      return 1 + Math.max(left, right)
+    }
+    function ancestor(node) {
+      const state = {node: node?.v, p, q}
+      step(7, state)
+      if (!node || node.v === p || node.v === q) return step(8, state, node?.v ?? null)
+      step(9, state)
+      const left = ancestor(node.left)
+      step(10, {...state, left})
+      const right = ancestor(node.right)
+      step(11, {...state, left, right})
+      return left && right ? step(12, state, node.v) : step(13, state, left || right)
+    }
+    return [depth(root), ancestor(root)]
+  },
+  bfs(step, grid, start, goal) {
+    const rows = grid.length, cols = grid[0].length
+    const queue = [[...start, 0]], seen = new Set()
+    const state = () => ({grid, goal, queue, seen: [...seen]})
+    step(4, {grid, rows, cols})
+    step(5, state())
+    seen.add(start.join(','))
+    step(6, state())
+    while (queue.length) {
+      step(7, state())
+      const [r, c, steps] = queue.shift()
+      const current = {r, c, steps}
+      step(8, {...state(), ...current})
+      step(9, {...state(), ...current})
+      if (r === goal[0] && c === goal[1]) return step(10, {...state(), ...current}, steps)
+      for (const [dr, dc] of directions) {
+        const nr = r + dr, nc = c + dc
+        const next = {...current, nr, nc}
+        step(12, {...state(), ...next})
+        if (grid[nr]?.[nc] === 0 && !seen.has([nr, nc].join(','))) {
+          step(13, {...state(), ...next})
+          seen.add([nr, nc].join(','))
+          step(14, {...state(), ...next})
+          queue.push([nr, nc, steps + 1])
+          step(15, {...state(), ...next})
+        }
+      }
+    }
+    return step(16, state(), -1)
+  },
+  dfs(step, grid) {
+    const rows = grid.length, cols = grid[0].length
+    let count = 0
+    step(2, {grid, rows, cols})
+    function sink(r, c) {
+      const state = {grid, r, c, count}
+      step(5, state)
+      if (grid[r]?.[c] !== '1') {
+        step(6, state)
+        return
+      }
+      grid[r][c] = '0'
+      step(7, state)
+      directions.forEach(([dr, dc], i) => {
+        step(8 + i, state)
+        sink(r + dr, c + dc)
+      })
+    }
+    step(13, {grid, count})
+    for (let r = 0; r < rows; r++) {
+      step(14, {grid, r, count})
+      for (let c = 0; c < cols; c++) {
+        step(16, {grid, r, c, count})
+        if (grid[r][c] === '1') {
+          count++
+          step(17, {grid, r, c, count})
+          step(18, {grid, r, c, count})
+          sink(r, c)
+        }
+      }
+    }
+    return step(19, {grid, count}, count)
+  },
+  topo(step, n, prerequisites) {
+    const graph = Array.from({length: n}, () => []), indegree = Array(n).fill(0)
+    step(4, {graph})
+    step(5, {graph, indegree})
+    for (const [course, before] of prerequisites) {
+      const state = {graph, indegree, before, course}
+      step(6, state)
+      graph[before].push(course)
+      step(7, state)
+      indegree[course]++
+      step(8, state)
+    }
+    const queue = indegree.flatMap((d, i) => d === 0 ? [i] : []), order = []
+    step(9, {indegree, queue})
+    step(10, {indegree, queue, order})
+    while (queue.length) {
+      step(11, {indegree, queue, order})
+      const node = queue.shift()
+      const state = {node, indegree, queue, order}
+      step(12, state)
+      order.push(node)
+      step(13, state)
+      for (const nxt of graph[node]) {
+        step(14, {...state, nxt})
+        indegree[nxt]--
+        step(15, {...state, nxt})
+        step(16, {...state, nxt})
+        if (!indegree[nxt]) {
+          queue.push(nxt)
+          step(17, {...state, nxt})
+        }
+      }
+    }
+    return step(18, {order}, order.length === n ? order : [])
+  },
+  intervals(step, intervals) {
+    const merged = []
+    step(2, {intervals, merged})
+    intervals.sort(([a, b], [c, d]) => a - c || b - d)
+    for (const [start, end] of intervals) {
+      const state = {intervals, start, end, merged}
+      step(3, state)
+      step(4, state)
+      if (merged.length && start <= merged.at(-1)[1]) {
+        merged.at(-1)[1] = Math.max(merged.at(-1)[1], end)
+        step(5, state)
+      } else {
+        merged.push([start, end])
+        step(7, state)
+      }
+    }
+    return step(8, {intervals, merged}, merged)
+  },
+  backtrack(step, nums) {
+    const result = [], path = []
+    step(2, {nums, path, result})
+    function explore(start) {
+      result.push(path.slice())
+      step(5, {nums, path, result})
+      for (let i = start; i < nums.length; i++) {
+        const state = {nums, i, path, result}
+        step(6, state)
+        path.push(nums[i])
+        step(7, state)
+        step(8, state)
+        explore(i + 1)
+        path.pop()
+        step(9, state)
+      }
+    }
+    step(11, {nums, path, result})
+    explore(0)
+    return step(12, {nums, result}, result)
+  },
+  dp(step, coins, amount) {
+    const dp = [0, ...Array(amount).fill(Infinity)]
+    step(2, {coins, dp})
+    for (let a = 1; a <= amount; a++) {
+      step(3, {coins, a, dp})
+      for (const coin of coins) {
+        const state = {coins, a, coin, dp}
+        step(4, state)
+        step(5, state)
+        if (coin <= a) {
+          dp[a] = Math.min(dp[a], dp[a - coin] + 1)
+          step(6, state)
+        }
+      }
+    }
+    return step(7, {coins, dp}, dp[amount] === Infinity ? -1 : dp[amount])
+  }
+}
+
+const {patterns, questions, pairs} = reviewData
+const byId = Object.fromEntries(patterns.map(p => [p.id, p]))
+const find = id => document.getElementById(id)
+const buttons = document.querySelectorAll('[data-mode]')
+const storageKey = 'robot-everything:dsa:v1'
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const drafts = new Map()
+let review = {}, missed = []
+let queue = [], current, solved, answered, selected, targets
+let stopAnimation = () => {}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag)
+  if (text !== undefined) node.textContent = text
+  if (className) node.className = className
+  return node
+}
+
+function storageError() {
+  find('storage').textContent = '브라우저에 저장할 수 없어 이 탭에서만 기록을 유지합니다.'
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey))
+  if (saved?.review && Array.isArray(saved.missed)) {
+    review = saved.review
+    missed = saved.missed.filter(id => questions.some(q => q.id === id))
+  }
+} catch {
+  storageError()
+}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({review, missed}))
+  } catch {
+    storageError()
+  }
+  showDue()
+}
+function dateKey(days = 0) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(n => String(n).padStart(2, '0')).join('-')
+}
+function showDue() {
+  const due = find('due')
+  due.replaceChildren()
+  if (missed.length) {
+    const button = element('button', '틀린 신호 ' + missed.length + '개')
+    button.onclick = () => {
+      changeMode('quiz')
+      startQuiz(questions.filter(q => missed.includes(q.id)))
+    }
+    due.append(button)
+  }
+  for (const pattern of patterns) {
+    if (!review[pattern.id] || review[pattern.id].due > dateKey()) continue
+    const button = element('button', pattern.name)
+    button.onclick = () => practice(pattern.id)
+    due.append(button)
+  }
+  if (!due.childElementCount) due.textContent = '오늘 예정된 복습이 없습니다.'
+}
+function changeMode(mode) {
+  stopAnimation()
+  for (const button of buttons) {
+    const active = button.dataset.mode === mode
+    button.setAttribute('aria-pressed', active)
+    find(button.dataset.mode).hidden = !active
+  }
+}
+for (const button of buttons) button.onclick = () => changeMode(button.dataset.mode)
+
+function shuffle(items) {
+  const result = items.slice()
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}
+function startQuiz(items = questions) {
+  queue = shuffle(items)
+  targets = new Set(items.map(q => q.id))
+  solved = new Set()
+  answered = 0
+  find('progress').textContent = '0 / ' + items.length
+  nextQuestion()
+}
+function nextQuestion() {
+  current = queue.shift()
+  find('feedback').hidden = true
+  find('next').hidden = true
+  find('restart').hidden = Boolean(current)
+  find('choices').hidden = !current
+  if (!current) {
+    find('question').textContent = '모든 문제를 맞혔습니다.'
+    return
+  }
+  find('question').textContent = current.text
+  for (const button of find('choices').children) {
+    button.disabled = false
+    button.className = ''
+  }
+  if (answered) find('question').focus()
+}
+function answer(choice) {
+  const correct = choice === current.answer
+  const name = byId[current.answer].name
+  answered++
+  for (const button of find('choices').children) {
+    button.disabled = true
+    if (button.dataset.id === current.answer) button.className = 'correct'
+    else if (button.dataset.id === choice) button.className = 'incorrect'
+  }
+  if (correct) {
+    if (targets.has(current.id)) solved.add(current.id)
+    missed = missed.filter(id => id !== current.id)
+  } else {
+    if (!missed.includes(current.id)) missed.push(current.id)
+    // Keep three intervening questions even when a mistake occurs at the end.
+    const extra = shuffle(questions.filter(q => q !== current && !queue.slice(0, 3).includes(q)))
+    while (queue.length < 3) queue.push(extra.pop())
+    queue.splice(3, 0, current)
+  }
+  save()
+  find('progress').textContent = solved.size + ' / ' + targets.size
+  find('answer').textContent = (correct ? '정답 · ' : '정답은 ') + name
+  find('reason').textContent = current.why
+  const pair = pairs[current.pair]
+  const contrasts = {
+    stack: '일반 스택은 괄호 짝을, 단조 스택은 다음으로 큰 값의 위치를 찾는다.',
+    binary: '선형 탐색과 구분하기 · 조건이 한 번만 바뀌는 경계를 찾을 수 있나?',
+    list: '순환은 빠른 포인터와 느린 포인터로 찾고, 뒤집기는 다음 노드를 저장한 뒤 연결을 바꾼다.',
+    intervals: '겹치는 구간을 합칠 때는 끝을 늘리고, 구간을 최대한 많이 남길 때는 끝이 빠른 것부터 고른다.'
+  }
+  find('pair').textContent = pair ? pair.join(' — ') : contrasts[current.answer]
+  find('retry').textContent = correct ? '' : '세 문제를 더 푼 뒤 다시 나옵니다.'
+  find('feedback').hidden = false
+  find('next').textContent = queue.length ? '다음 문제' : '결과 보기'
+  find('next').hidden = false
+  find('next').focus()
+}
+for (const p of patterns) {
+  const button = element('button', p.name)
+  button.dataset.id = p.id
+  button.onclick = () => answer(p.id)
+  find('choices').append(button)
+  find('pattern').add(new Option(p.name, p.id))
+}
+find('next').onclick = nextQuestion
+find('restart').onclick = () => startQuiz()
+
+function practice(id) {
+  changeMode('write')
+  find('pattern').value = id
+  selected = byId[id]
+  find('outline').textContent = selected.outline
+  find('draft').value = drafts.get(id) || ''
+  hideComparison()
+  find('draft').focus()
+}
+function hideComparison() {
+  find('solution').hidden = true
+  find('grade').hidden = true
+  const saved = review[selected.id]
+  find('assessment').textContent = saved ? (saved.grade === 'known' ? '외움' : '다시') + ' · 다음 복습 ' + saved.due : ''
+}
+find('pattern').onchange = () => practice(find('pattern').value)
+find('draft').oninput = () => {
+  drafts.set(selected.id, find('draft').value)
+  hideComparison()
+}
+find('draft').onkeydown = event => {
+  if (event.key === 'Escape') {
+    find('compare').focus()
+    return
+  }
+  if (event.key !== 'Tab' || event.shiftKey) return
+  event.preventDefault()
+  const area = event.target
+  area.setRangeText('    ', area.selectionStart, area.selectionEnd, 'end')
+  area.oninput()
+}
+find('clear').onclick = () => {
+  drafts.delete(selected.id)
+  practice(selected.id)
+}
+// Align unchanged lines before highlighting variations, including inserted lines.
+function compareLines(code, draft) {
+  const expected = code.split('\n')
+  const typed = draft.trimEnd().split('\n')
+  if (expected.length * typed.length > 500000) {
+    return expected.map((line, i) => [line, line === typed[i] ? '' : 'changed'])
+  }
+  let previous = new Uint32Array(typed.length + 1)
+  const rows = [previous]
+  for (const line of expected) {
+    const row = new Uint32Array(typed.length + 1)
+    for (let j = 1; j <= typed.length; j++) {
+      row[j] = line === typed[j - 1] ? previous[j - 1] + 1 : Math.max(row[j - 1], previous[j])
+    }
+    rows.push(row)
+    previous = row
+  }
+  let i = expected.length, j = typed.length
+  const aligned = []
+  while (i || j) {
+    if (i && j && expected[i - 1] === typed[j - 1]) {
+      aligned.push([expected[--i], ''])
+      aligned.push(['', 'added'])
+      j--
+    } else if (j && (!i || rows[i][j - 1] > rows[i - 1][j])) {
+      j--
+    } else {
+      aligned.push([expected[--i], 'changed'])
+    }
+  }
+  return aligned.reverse()
+}
+find('compare').onclick = () => {
+  const code = find('referenceCode')
+  const lines = compareLines(selected.code, find('draft').value)
+  code.replaceChildren(...lines.map(([line, style]) => element('span', line, style)))
+  find('solution').hidden = false
+  find('grade').hidden = false
+  find('assessment').textContent = '주황색은 다른 줄, 파란색 빈칸은 내 코드에만 있는 줄입니다. 변수 이름 차이는 직접 판단하세요.'
+}
+find('grade').onclick = event => {
+  const grade = event.target.dataset.grade
+  if (!grade) return
+  const previous = review[selected.id]
+  let interval = 1
+  if (grade === 'known' && previous?.grade === 'known') {
+    interval = previous.interval
+    if (previous.due <= dateKey()) interval = interval === 1 ? 3 : 7
+  }
+  review[selected.id] = {grade, interval, due: dateKey(interval)}
+  save()
+  find('assessment').textContent = event.target.textContent + ' · 다음 복습 ' + review[selected.id].due + ' (' + interval + '일 뒤)'
+  find('grade').hidden = true
+  updateBadges()
+}
+function updateBadges() {
+  for (const pattern of patterns) {
+    const badge = find('card-' + pattern.id).querySelector('.badge')
+    const saved = review[pattern.id]
+    badge.textContent = saved ? (saved.grade === 'known' ? '외움' : '다시') + ' · ' + saved.due.slice(5) : ''
+    badge.hidden = !saved
+  }
+}
+function format(value) {
+  if (value === Infinity) return '∞'
+  if (Array.isArray(value)) return '[' + value.map(format).join(', ') + ']'
+  if (typeof value === 'object' && value) return JSON.stringify(value)
+  return String(value ?? '∅')
+}
+function draw(scene, frame) {
+  const state = frame.state
+  const rows = []
+  for (const [key, value] of Object.entries(state)) {
+    if (value === undefined) continue
+    const row = element('div')
+    row.append(element('b', key))
+    if (key === 'grid') {
+      const grid = element('div', undefined, 'grid-state')
+      for (const [r, cells] of value.entries()) {
+        for (const [c, cell] of cells.entries()) {
+          const active = r === state.r && c === state.c
+          const visited = state.seen?.includes([r, c].join(','))
+          const color = active ? 'active' : visited ? 'visited' : ''
+          grid.append(element('span', cell, color))
+        }
+      }
+      grid.style.gridTemplateColumns = 'repeat(' + value[0].length + ', 1fr)'
+      row.append(grid)
+      rows.push(row)
+      continue
+    }
+    const items = Array.isArray(value) && value.length ? value : [value]
+    items.forEach((item, i) => {
+      const active = ['nums', 'temps', 's', 'dp'].includes(key) &&
+        [state.i, state.left, state.right, state.mid, state.a].includes(i)
+      row.append(element('span', format(item), active ? 'active' : ''))
+    })
+    rows.push(row)
+  }
+  if (frame.result !== undefined) rows.push(element('p', '반환값 ' + format(frame.result), 'output'))
+  scene.replaceChildren(...rows)
+}
+
+function animate(card, pattern) {
+  const {frames} = trace(pattern.id)
+  const scene = card.querySelector('.scene')
+  const lines = card.querySelector('.pseudo')
+  const controls = card.querySelector('.controls')
+  const play = controls.querySelector('[data-command="play"]')
+  let index = 0, timer
+  function pause() {
+    clearInterval(timer)
+    timer = undefined
+    play.textContent = '재생'
+  }
+  function render() {
+    const frame = frames[index]
+    draw(scene, frame)
+    for (const item of lines.children) item.classList.toggle('current', Number(item.dataset.line) === frame.line)
+    controls.querySelector('.counter').textContent = (index + 1) + ' / ' + frames.length
+    controls.querySelector('[data-command="back"]').disabled = index === 0
+    controls.querySelector('[data-command="forward"]').disabled = index === frames.length - 1
+    if (index === frames.length - 1) pause()
+  }
+  function start() {
+    stopAnimation()
+    stopAnimation = pause
+    if (index === frames.length - 1) index = 0
+    play.textContent = '일시정지'
+    render()
+    timer = setInterval(() => {
+      index++
+      render()
+    }, 680)
+  }
+  controls.onclick = event => {
+    const action = event.target.dataset.command
+    if (!action) return
+    if (action === 'play' && !timer) return start()
+    pause()
+    if (action === 'back') index--
+    if (action === 'forward') index++
+    if (action === 'reset') index = 0
+    render()
+  }
+  card.ontoggle = () => {
+    pause()
+    if (card.open && !reducedMotion.matches) start()
+  }
+  render()
+}
+for (const pattern of patterns) {
+  const card = find('patternCard').content.firstElementChild.cloneNode(true)
+  card.id = 'card-' + pattern.id
+  const fill = (selector, text) => { card.querySelector(selector).textContent = text }
+  fill('.cardTitle', pattern.name)
+  fill('.caption', pattern.signal)
+  fill('.code', pattern.code)
+  fill('.cost', pattern.cost)
+  fill('.mistake', '실수 · ' + pattern.mistake)
+  const pseudo = card.querySelector('.pseudo')
+  for (const [line, text] of Object.entries(pattern.pseudo)) {
+    const li = element('li', text)
+    li.dataset.line = line
+    pseudo.append(li)
+  }
+  for (const [name, slug] of pattern.links) {
+    const link = element('a', name + ' ↗')
+    link.href = 'https://leetcode.com/problems/' + slug + '/'
+    link.target = '_blank'
+    link.rel = 'noopener'
+    card.querySelector('.related').append(link)
+  }
+  card.querySelector('.practice').onclick = () => practice(pattern.id)
+  find('patterns').append(card)
+  animate(card, pattern)
+}
+reducedMotion.addEventListener('change', () => stopAnimation())
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAnimation()
+  else showDue()
+})
+selected = patterns[0]
+find('outline').textContent = selected.outline
+hideComparison()
+updateBadges()
+showDue()
+startQuiz()
+</script>
+</body>
+</html>
